@@ -8,7 +8,7 @@
 >
 > 1. Modelo local: confirmar `qwen3:14b` e se cabe na memória com `num_ctx` de 32768 (piloto).
 > 2. Modelo juiz: escolher o modelo e confirmar os limites da camada gratuita.
-> 3. Artigos de reserva: definir a lista, caso algum artigo não tenha parágrafo elegível.
+> 3. Artigos de reserva: colocar 2 ou 3 PDFs extras em `data/raw/`, caso algum artigo não tenha parágrafo elegível (seção 5.3).
 > 4. Comprimento-alvo: confirmar se o prompt informa o tamanho aproximado do trecho.
 
 ## 1. Pergunta de pesquisa
@@ -44,11 +44,16 @@ Desenho fatorial 3 × 3, com medidas repetidas no mesmo caso.
 
 ## 4. Corpus
 
-- 10 artigos do periódico *Knowledge-Based Systems*, herdados do projeto anterior.
-- Identificação em `data/manifest.csv` (arquivo, DOI, licença, SHA-256).
-- Os PDFs não são versionados (direitos autorais); quem reproduz o
-  experimento os obtém pelo DOI e confere com `make verify-data`.
-- Texto extraído com GROBID (versão registrada no manifesto da execução).
+- O programa processa todos os PDFs colocados em `data/raw/`, em ordem
+  alfabética do nome do arquivo. Com `--limit N`, sorteia N artigos com a seed
+  do experimento (seção 5.3).
+- Neste TCC: 10 artigos do periódico *Knowledge-Based Systems*, listados com os
+  links em `data/README.md`.
+- Os PDFs não são versionados (direitos autorais). Cada execução registra no
+  seu `manifest.json` o nome e o hash SHA-256 de cada PDF usado, o que permite
+  conferir se outra execução usou os mesmos arquivos.
+- Texto extraído com GROBID, executado do zero via Docker em versão fixa
+  (imagem registrada no manifesto da execução).
 
 ## 5. Casos (lacunas)
 
@@ -56,7 +61,7 @@ Desenho fatorial 3 × 3, com medidas repetidas no mesmo caso.
 
 Conjunto de seções do artigo que descrevem dados, materiais, procedimentos,
 modelos e protocolo experimental. A delimitação de cada artigo é registrada em
-`data/cases.json` (seções incluídas) e conferida manualmente antes do sorteio.
+arquivo de casos (seções incluídas) e conferida manualmente antes do sorteio.
 
 ### 5.2 Critérios de elegibilidade do parágrafo
 
@@ -73,10 +78,13 @@ Um parágrafo pode ser sorteado se, e somente se:
 
 - Seed do sorteio: `20261210`.
 - Para cada artigo, um parágrafo é sorteado de modo uniforme entre os elegíveis.
-- Se um artigo não tiver parágrafo elegível, é substituído pelo próximo artigo
-  da lista de reserva, em ordem também sorteada com a mesma seed.
-- O resultado é gravado em `data/cases.json` com o hash SHA-256 de cada trecho
-  removido e conferido manualmente. Depois do congelamento não é alterado.
+- Os artigos são considerados em uma ordem sorteada com a mesma seed. Um artigo
+  sem parágrafo elegível é descartado e registrado, e o próximo da ordem entra
+  no lugar, até completar N casos (ou acabarem os artigos).
+- O resultado é gravado em `data/processed/cases.json` (local) e copiado para o
+  manifesto da execução, com o artigo, a posição do parágrafo e o hash SHA-256
+  de cada trecho removido. Os casos são conferidos manualmente antes da rodada
+  final.
 
 ### 5.4 Formas de contexto
 
@@ -192,3 +200,4 @@ entrada, geração), tokens de entrada e de saída, tentativas e erros. Gravadas
 | Data | Alteração | Motivo |
 |---|---|---|
 | 2026-12-10 | Rascunho inicial | — |
+| 2026-12-10 | Entrada pela pasta `data/raw/`, sem manifesto manual; GROBID do zero via Docker | Decisão 0006 |

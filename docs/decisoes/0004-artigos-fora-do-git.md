@@ -1,7 +1,7 @@
 # 0004 - Artigos e textos derivados fora do git
 
 - Data: 2026-12-10
-- Status: aceita
+- Status: substituída em parte por 0006 (manifesto manual e `verify-data` removidos)
 
 ## Contexto
 Dos 10 artigos, apenas 3 têm licença aberta; os demais são protegidos por

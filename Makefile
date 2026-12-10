@@ -1,7 +1,7 @@
 PYTHON_BIN ?= python3.12
 PYTHON ?= .venv/bin/python
 
-.PHONY: help setup lint format test check verify-data prepare pilot run analyze all
+.PHONY: help setup lint format test check prepare pilot run analyze all
 
 help:
 	@echo "make setup        cria .venv e instala o projeto"
@@ -9,12 +9,11 @@ help:
 	@echo "make format       formata o código (ruff)"
 	@echo "make test         roda os testes"
 	@echo "make check        lint + test (o mesmo que o CI roda)"
-	@echo "make verify-data  confere os PDFs em data/raw contra data/manifest.csv"
 	@echo "make prepare      extrai artigos, sorteia lacunas e monta os contextos"
 	@echo "make pilot        roda o piloto (1 caso x 9 combinações)"
 	@echo "make run          roda a rodada final (reconstrução, juiz, métricas)"
 	@echo "make analyze      gera tabelas e gráficos em analysis/"
-	@echo "make all          verify-data + prepare + run + analyze"
+	@echo "make all          prepare + run + analyze"
 
 setup:
 	$(PYTHON_BIN) -m venv .venv
@@ -34,9 +33,6 @@ test:
 
 check: lint test
 
-verify-data:
-	$(PYTHON) -m smr verify-data
-
 prepare:
 	$(PYTHON) -m smr prepare
 
@@ -49,4 +45,4 @@ run:
 analyze:
 	$(PYTHON) -m smr analyze
 
-all: verify-data prepare run analyze
+all: prepare run analyze
