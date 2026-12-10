@@ -13,6 +13,7 @@ em [`PROTOCOLO.md`](PROTOCOLO.md).
 
 - Python 3.12 ou superior
 - [Ollama](https://ollama.com) com o modelo definido em `config/experiment.yaml`
+- Docker (para o GROBID)
 - Chave da API do juiz (ver `.env.example`)
 
 ## Como rodar
@@ -21,7 +22,8 @@ em [`PROTOCOLO.md`](PROTOCOLO.md).
 make setup          # cria .venv e instala o projeto
 cp .env.example .env
 # coloque os PDFs em data/raw/ (ver data/README.md)
-make all            # verify-data + prepare + run + analyze
+# o GROBID roda via Docker: é preciso ter o Docker instalado
+make all            # prepare + run + analyze
 ```
 
 `make help` lista todas as etapas.
@@ -30,7 +32,7 @@ make all            # verify-data + prepare + run + analyze
 
 ```text
 config/      parâmetros do experimento (fonte única)
-data/        manifesto e casos versionados; PDFs e derivados apenas locais
+data/        PDFs de entrada e dados derivados (apenas locais, fora do git)
 prompts/     templates de reconstrução e do juiz
 src/smr/     código (pacote Python)
 tests/       testes

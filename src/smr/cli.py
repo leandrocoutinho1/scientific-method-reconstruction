@@ -4,7 +4,6 @@ import argparse
 import sys
 
 STEPS = {
-    "verify-data": "confere os PDFs em data/raw contra data/manifest.csv",
     "prepare": "extrai artigos, sorteia lacunas e monta os contextos",
     "pilot": "roda o piloto (1 caso x 9 combinações)",
     "run": "roda a rodada final (reconstrução, juiz, métricas)",
