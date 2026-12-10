@@ -12,7 +12,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0"]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.6",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -20,3 +23,13 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# E/W: estilo (pycodestyle), F: erros (pyflakes), I: ordem dos imports,
+# B: armadilhas comuns (bugbear), UP: sintaxe moderna compatível com 3.9
+select = ["E", "W", "F", "I", "B", "UP"]
