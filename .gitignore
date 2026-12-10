@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# Segredos
+.env
+
+# Sistema / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Dados (artigos protegidos por direitos autorais: não versionar)
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
