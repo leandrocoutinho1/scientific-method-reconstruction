@@ -1,3 +1,4 @@
+PYTHON_BIN ?= python3.12
 PYTHON ?= .venv/bin/python
 
 .PHONY: help setup lint format test check verify-data prepare pilot run analyze all
@@ -16,7 +17,7 @@ help:
 	@echo "make all          verify-data + prepare + run + analyze"
 
 setup:
-	python3 -m venv .venv
+	$(PYTHON_BIN) -m venv .venv
 	$(PYTHON) -m pip install --upgrade pip
 	$(PYTHON) -m pip install -e ".[dev]"
 

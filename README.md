@@ -11,7 +11,7 @@ em [`PROTOCOLO.md`](PROTOCOLO.md).
 
 ## Requisitos
 
-- Python 3.9 ou superior
+- Python 3.12 ou superior
 - [Ollama](https://ollama.com) com o modelo definido em `config/experiment.yaml`
 - Chave da API do juiz (ver `.env.example`)
 

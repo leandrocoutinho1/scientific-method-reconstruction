@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "smr"
 version = "0.1.0"
 description = "Reconstrução de trechos removidos de metodologias científicas com LLMs"
-requires-python = ">=3.9"
+requires-python = ">=3.12"
 dependencies = [
     "pyyaml>=6.0",
 ]
@@ -26,10 +26,10 @@ pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py39"
+target-version = "py312"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
 # E/W: estilo (pycodestyle), F: erros (pyflakes), I: ordem dos imports,
-# B: armadilhas comuns (bugbear), UP: sintaxe moderna compatível com 3.9
+# B: armadilhas comuns (bugbear), UP: sintaxe moderna do Python 3.12
 select = ["E", "W", "F", "I", "B", "UP"]
