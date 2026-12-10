@@ -1,0 +1,194 @@
+# Protocolo Experimental
+
+- **Versão:** rascunho (ainda não congelado)
+- **Congelamento:** após o piloto, com a tag `protocolo-v1`, antes da rodada final
+- **Registro de decisões:** [`docs/decisoes/`](docs/decisoes/)
+
+> **Pontos em aberto antes do congelamento**
+>
+> 1. Modelo local: confirmar `qwen3:14b` e se cabe na memória com `num_ctx` de 32768 (piloto).
+> 2. Modelo juiz: escolher o modelo e confirmar os limites da camada gratuita.
+> 3. Artigos de reserva: definir a lista, caso algum artigo não tenha parágrafo elegível.
+> 4. Comprimento-alvo: confirmar se o prompt informa o tamanho aproximado do trecho.
+
+## 1. Pergunta de pesquisa
+
+A forma de contexto fornecida ao modelo e o prompt utilizado influenciam a
+qualidade e o custo computacional da reconstrução, por um modelo de linguagem
+local, de um trecho removido da metodologia de artigos científicos?
+
+## 2. Hipóteses
+
+- **H1.** O artigo completo produz reconstruções melhores que apenas a
+  metodologia, e esta produz reconstruções melhores que apenas os parágrafos
+  vizinhos.
+- **H2.** A diferença de qualidade entre os prompts é menor que a diferença
+  entre as formas de contexto.
+- **H3.** O tempo de resposta cresce com o tamanho do contexto.
+
+Como a amostra é pequena (seção 3), as hipóteses são examinadas de forma
+exploratória: os resultados indicam tendências, não comprovam efeitos.
+
+## 3. Desenho experimental
+
+Desenho fatorial 3 × 3, com medidas repetidas no mesmo caso.
+
+| Fator | Níveis |
+|---|---|
+| Contexto | C1: parágrafos vizinhos · C2: metodologia · C3: artigo completo |
+| Prompt | P1: simples · P2: estruturado · P3: detalhado |
+
+- 10 artigos, 1 lacuna por artigo = **10 casos**.
+- Cada caso é reconstruído nas 9 combinações = **90 reconstruções**.
+- Uma única execução por combinação, com temperatura 0 e seed fixa (seção 6).
+
+## 4. Corpus
+
+- 10 artigos do periódico *Knowledge-Based Systems*, herdados do projeto anterior.
+- Identificação em `data/manifest.csv` (arquivo, DOI, licença, SHA-256).
+- Os PDFs não são versionados (direitos autorais); quem reproduz o
+  experimento os obtém pelo DOI e confere com `make verify-data`.
+- Texto extraído com GROBID (versão registrada no manifesto da execução).
+
+## 5. Casos (lacunas)
+
+### 5.1 Seção de metodologia
+
+Conjunto de seções do artigo que descrevem dados, materiais, procedimentos,
+modelos e protocolo experimental. A delimitação de cada artigo é registrada em
+`data/cases.json` (seções incluídas) e conferida manualmente antes do sorteio.
+
+### 5.2 Critérios de elegibilidade do parágrafo
+
+Um parágrafo pode ser sorteado se, e somente se:
+
+1. pertence à seção de metodologia (5.1);
+2. tem entre 40 e 250 palavras;
+3. não contém tabela, equação isolada ou lista de referências;
+4. tem um parágrafo anterior e um seguinte no artigo (necessário para C1);
+5. não compartilha nenhuma sequência de 10 ou mais palavras consecutivas com o
+   restante do artigo (controle de vazamento literal).
+
+### 5.3 Sorteio
+
+- Seed do sorteio: `20261210`.
+- Para cada artigo, um parágrafo é sorteado de modo uniforme entre os elegíveis.
+- Se um artigo não tiver parágrafo elegível, é substituído pelo próximo artigo
+  da lista de reserva, em ordem também sorteada com a mesma seed.
+- O resultado é gravado em `data/cases.json` com o hash SHA-256 de cada trecho
+  removido e conferido manualmente. Depois do congelamento não é alterado.
+
+### 5.4 Formas de contexto
+
+Em todas as formas, o trecho removido é substituído pelo marcador
+`[MISSING_TEXT]`, no lugar original.
+
+| Contexto | Conteúdo |
+|---|---|
+| C1: vizinhos | parágrafo anterior + marcador + parágrafo seguinte |
+| C2: metodologia | seção de metodologia completa (5.1) com o marcador |
+| C3: artigo completo | título, resumo, corpo com títulos de seção e legendas de figuras e tabelas, com o marcador; sem referências, agradecimentos e conteúdo de tabelas |
+
+O tamanho de entrada de cada caso, em tokens, é registrado em todas as chamadas.
+
+## 6. Reconstrução
+
+### 6.1 Modelo e parâmetros
+
+| Parâmetro | Valor |
+|---|---|
+| Execução | Ollama, local |
+| Modelo | `qwen3:14b` (a confirmar; digest registrado no manifesto) |
+| Temperatura | 0 |
+| Seed | 42 |
+| `num_ctx` | 32768 |
+| `num_predict` | 1024 |
+| Raciocínio (`think`) | desativado |
+| Formato de saída | JSON `{"reconstruction": "..."}`, com schema |
+
+### 6.2 Prompts
+
+- Três templates em `prompts/reconstruction/`, derivados dos prompts simples,
+  estruturado e detalhado do projeto anterior.
+- O texto de cada prompt é idêntico nas três formas de contexto; muda apenas o
+  bloco de contexto.
+- O hash de cada template é registrado no manifesto da execução.
+
+### 6.3 Validade das respostas
+
+Uma resposta é **válida** se:
+
+1. o JSON é válido e segue o schema;
+2. a reconstrução não está vazia e não contém o marcador `[MISSING_TEXT]`;
+3. a entrada não foi cortada: `prompt_eval_count` + `num_predict` ≤ `num_ctx`.
+
+Erros técnicos (timeout, falha de conexão) permitem até 3 tentativas. Como a
+temperatura é 0, uma resposta inválida não é repetida: ela é registrada como
+inválida, recebe nota 0 em todos os critérios do juiz e é reportada à parte.
+
+## 7. Avaliação
+
+### 7.1 LLM juiz
+
+- **Modelo:** a definir; não pode ser da família do modelo avaliado (Qwen).
+- **Temperatura:** 0.
+- **Entrada:** trecho original, parágrafos vizinhos e as 9 reconstruções do
+  caso, identificadas por letras (A a I), em ordem sorteada. O juiz não sabe
+  qual combinação gerou cada reconstrução.
+- **Duas chamadas por caso:** a segunda com a ordem inversa da primeira.
+  Total: 10 casos × 2 = **20 chamadas**.
+- **Saída:** JSON validado com schema, com as notas de cada reconstrução, a
+  melhor reconstrução e uma justificativa curta.
+
+| Critério | 0 | 1 | 2 |
+|---|---|---|---|
+| Cobertura | não recupera a ideia central do original | recupera parte | recupera a ideia central |
+| Fidelidade | contradiz o original | imprecisões | sem contradição |
+| Invenção | vários detalhes específicos ausentes do original | um detalhe | nenhum detalhe inventado |
+| Função local | não se encaixa entre os vizinhos | encaixe parcial | cumpre a função do trecho |
+
+Nota final de cada reconstrução: média das duas chamadas, por critério; nota
+total de 0 a 8. Limitação: como o juiz não recebe o artigo, um detalhe correto
+inferido de outra seção, mas ausente do original, conta como invenção.
+
+### 7.2 Métricas lexicais
+
+Em relação ao trecho original: token F1 e ROUGE-L F1 (texto em minúsculas,
+tokenização por palavras, sem stemming).
+
+### 7.3 Métricas operacionais (por chamada)
+
+Modelo, prompt, contexto, tempo total, durações do Ollama (carga, leitura da
+entrada, geração), tokens de entrada e de saída, tentativas e erros. Gravadas em
+`runs/<run_id>/calls.jsonl`.
+
+## 8. Análise planejada
+
+1. Tabela caso a caso: nota total do juiz nas 9 combinações.
+2. Por combinação: média da nota total e de cada critério, número de vitórias,
+   taxa de invenção (proporção com nota de invenção < 2), token F1, ROUGE-L,
+   tempo médio e tokens de entrada médios.
+3. Efeitos principais: médias por contexto (somando os prompts) e por prompt
+   (somando os contextos).
+4. Testes exploratórios: Friedman para o fator contexto e para o fator prompt
+   (alfa = 0,05, sem correção para comparações múltiplas).
+5. Consistência do juiz entre as duas ordens: proporção de notas idênticas por
+   critério, diferença absoluta média e concordância na escolha da melhor.
+6. Correlação de Spearman entre a nota do juiz e o token F1.
+7. Gráficos: mapas de calor 3 × 3 de qualidade e de tempo, e barras de taxa de
+   invenção por combinação.
+
+## 9. Limitações conhecidas
+
+- Amostra pequena (10 casos): resultados exploratórios.
+- Avaliação apenas por LLM juiz, sem revisão humana.
+- O juiz não avalia o suporte no artigo inteiro (seção 7.1).
+- Um único modelo local; os resultados não se generalizam a outros modelos.
+- Os artigos podem estar no pré-treinamento do modelo.
+- Uma única execução por combinação: não mede a variação entre seeds.
+
+## 10. Registro de alterações
+
+| Data | Alteração | Motivo |
+|---|---|---|
+| 2026-12-10 | Rascunho inicial | — |
