@@ -147,7 +147,13 @@ def run_stage(kind: str, config: Config, resume: Path | None = None) -> Path:
     except DailyQuotaReached as exc:
         resume_hint = f"make {kind} RESUME={run_dir.relative_to(paths.ROOT)}"
         raise DailyQuotaReached(f"{exc}\nPara continuar depois: {resume_hint}") from exc
-    print(f"\n{len(judgments)}/{2 * len(cases)} avaliações do juiz concluídas.")
+    print(f"\n{len(judgments)}/{2 * len(cases)} avaliações do juiz concluídas.\n")
+
+    from smr.metrics.run import compute_metrics, format_metrics
+
+    rows = compute_metrics(run_dir, paths.PROCESSED_DIR / "cases")
+    consistency_data = json.loads((run_dir / "judge_consistency.json").read_text())
+    print(format_metrics(rows, consistency_data))
     return run_dir
 
 

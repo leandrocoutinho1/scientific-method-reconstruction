@@ -8,9 +8,10 @@ from smr import paths
 STEPS = {
     "prepare": "extrai os artigos de data/raw (GROBID), sorteia lacunas e monta os contextos",
     "pilot": "roda o piloto: o caso com o maior contexto x 9 combinações",
-    "run": "roda a rodada final: reconstrução e juiz (métricas virão depois)",
+    "run": "roda a rodada final: reconstrução, juiz e métricas",
     "analyze": "gera tabelas e gráficos em analysis/",
     "judge-discard": "arquiva as avaliações do juiz de uma execução para refazê-las",
+    "metrics": "calcula as métricas de uma execução (metrics.csv e consistência do juiz)",
 }
 
 
@@ -19,6 +20,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="step", required=True)
     for name, help_text in STEPS.items():
         step = sub.add_parser(name, help=help_text)
+        if name == "metrics":
+            step.add_argument("--run", required=True, metavar="PASTA", help="pasta da execução")
         if name == "judge-discard":
             step.add_argument("--run", required=True, metavar="PASTA", help="pasta da execução")
             step.add_argument("--reason", required=True, help="motivo do descarte")
@@ -104,7 +107,26 @@ def judge_discard(run: str, reason: str) -> int:
     return 0
 
 
+def metrics(run: str) -> int:
+    import json
+    from pathlib import Path
+
+    from smr.metrics.run import compute_metrics, format_metrics
+
+    run_dir = Path(run) if Path(run).is_absolute() else paths.ROOT / run
+    try:
+        rows = compute_metrics(run_dir, paths.PROCESSED_DIR / "cases")
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 1
+    consistency_data = json.loads((run_dir / "judge_consistency.json").read_text())
+    print(format_metrics(rows, consistency_data))
+    print(f"\nGravado em {(run_dir / 'metrics.csv').relative_to(paths.ROOT)}")
+    return 0
+
+
 HANDLERS = {
+    "metrics": lambda args: metrics(args.run),
     "judge-discard": lambda args: judge_discard(args.run, args.reason),
     "prepare": lambda args: prepare(),
     "pilot": lambda args: reconstruct("pilot", args.resume),
