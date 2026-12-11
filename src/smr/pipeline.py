@@ -75,6 +75,7 @@ def build_judge_manifest(config: Config, judge_prompt, judge_system) -> dict:
     cfg = config.judge
     return {
         "created_at": datetime.now(UTC).isoformat(),
+        "git": git_state(),
         "provider": cfg.provider,
         "model": cfg.model,
         "prompts_sha256": {"judge": judge_prompt.sha256, "system": judge_system.sha256},

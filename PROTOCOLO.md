@@ -198,7 +198,7 @@ inválida, recebe nota 0 em todos os critérios do juiz e é reportada à parte.
   geração atual; os modelos com mais cota (Flash-Lite, Gemma 4 31B) são menos
   capazes. A versão retornada pela API é registrada em cada chamada.
 - **Parâmetros:** temperatura 0, seed 42, nível de raciocínio padrão do modelo,
-  até 4.096 tokens de saída.
+  até 16.384 tokens de saída (o limite inclui os tokens de raciocínio).
 - **Entrada:** trecho original, parágrafos vizinhos (com o marcador) e as
   reconstruções válidas do caso, identificadas por letras (A a I), em ordem
   sorteada. O juiz não sabe qual combinação gerou cada reconstrução. Prompts em
@@ -208,7 +208,9 @@ inválida, recebe nota 0 em todos os critérios do juiz e é reportada à parte.
 - **Saída:** JSON validado com schema (rótulos e notas restritos aos valores
   permitidos), com as notas de cada reconstrução, a melhor reconstrução e uma
   justificativa curta. Uma resposta fora do schema é repetida, até 3 tentativas,
-  pois a API não garante determinismo.
+  pois a API não garante determinismo. Erros do servidor (sobrecarga, 503/504)
+  são repetidos com espera crescente (30 s a 5 min), até 6 vezes por avaliação,
+  sem consumir essas tentativas.
 - **Regra de substituição (pré-registrada):** se o `gemini-4-hydrogen` não
   concluir as 20 avaliações da rodada final, por cota diária ou erro, todas as
   suas avaliações são arquivadas sem análise (`make judge-discard`, que move os
@@ -286,6 +288,8 @@ primeira chamada de uma execução inclui o carregamento do modelo na memória
 | Data | Alteração | Motivo |
 |---|---|---|
 | 2026-12-10 | Rascunho inicial | — |
+| 2026-12-11 | **Após o congelamento.** Limite de saída do juiz de 4.096 para 16.384 tokens; erros do servidor com espera crescente e tentativas próprias | Na rodada final, o raciocínio do juiz consumiu todo o limite de 4.096 tokens e cortou a resposta (7 das 9 respostas recebidas); metade das chamadas recebeu 503/504 por sobrecarga do serviço. Erro de configuração, independente dos resultados |
+| 2026-12-11 | **Após o congelamento.** Aplicada a regra de substituição do juiz (7.1): avaliações do `gemini-4-hydrogen` arquivadas sem análise; avaliação refeita com o `gemini-3.5-flash-lite` | O `gemini-4-hydrogen` concluiu 2 de 20 avaliações antes de atingir a cota diária |
 | 2026-12-10 | Entrada pela pasta `data/raw/`, sem manifesto manual; GROBID do zero via Docker | Decisão 0006 |
 | 2026-12-10 | Regra automática da seção de metodologia | 5.1 indefinida no rascunho |
 | 2026-12-10 | Caso do piloto (maior contexto) e registro de cada execução em `runs/` | Detalhamento da execução |
