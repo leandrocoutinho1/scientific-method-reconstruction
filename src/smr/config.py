@@ -30,9 +30,17 @@ class CrossrefConfig:
 
 
 @dataclass(frozen=True)
+class CasesConfig:
+    min_words: int
+    max_words: int
+    leakage_ngram: int
+
+
+@dataclass(frozen=True)
 class Config:
     seed: int
     corpus: CorpusConfig
+    cases: CasesConfig
     grobid: GrobidConfig
     crossref: CrossrefConfig
     sha256: str
@@ -48,6 +56,11 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
     return Config(
         seed=int(data["seed"]),
         corpus=CorpusConfig(raw_dir=paths.ROOT / corpus["raw_dir"], limit=limit),
+        cases=CasesConfig(
+            min_words=int(data["cases"]["min_words"]),
+            max_words=int(data["cases"]["max_words"]),
+            leakage_ngram=int(data["cases"]["leakage_ngram"]),
+        ),
         grobid=GrobidConfig(
             url=data["grobid"]["url"].rstrip("/"),
             timeout_s=int(data["grobid"]["timeout_s"]),

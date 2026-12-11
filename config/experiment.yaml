@@ -5,7 +5,12 @@ seed: 20261210            # seed do sorteio (artigos e lacunas)
 
 corpus:
   raw_dir: data/raw       # PDFs de entrada
-  limit: null             # null = todos os PDFs da pasta; N = sorteia N com a seed
+  limit: null             # null = um caso por PDF da pasta; N = sorteia N casos com a seed
+
+cases:
+  min_words: 40           # tamanho mínimo do parágrafo removido
+  max_words: 250          # tamanho máximo do parágrafo removido
+  leakage_ngram: 10       # exclui o parágrafo se 10+ palavras seguidas aparecem no resto do artigo
 
 grobid:
   url: http://localhost:8070

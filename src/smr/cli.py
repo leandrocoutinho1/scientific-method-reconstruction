@@ -30,15 +30,32 @@ def prepare() -> int:
     config = load_config()
     client = GrobidClient.from_config(config.grobid)
     crossref = CrossrefClient(config.crossref.timeout_s) if config.crossref.enabled else None
+    from smr.cases.build import EligibilityRules
+    from smr.cases.run import format_cases, run_cases
+
+    rules = EligibilityRules(
+        min_words=config.cases.min_words,
+        max_words=config.cases.max_words,
+        leakage_ngram=config.cases.leakage_ngram,
+    )
     try:
         index = run_extraction(
             config.corpus.raw_dir, paths.INTERIM_DIR, paths.PROCESSED_DIR, client, crossref
         )
+        print()
+        print(format_index(index))
+        print()
+        cases, discarded = run_cases(
+            paths.PROCESSED_DIR,
+            [row["article_id"] for row in index],
+            config.seed,
+            config.corpus.limit,
+            rules,
+        )
     except (GrobidError, FileNotFoundError, ValueError) as exc:
         print(f"Erro: {exc}", file=sys.stderr)
         return 1
-    print()
-    print(format_index(index))
+    print(format_cases(cases, discarded))
     return 0
 
 

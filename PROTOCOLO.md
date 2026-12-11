@@ -62,9 +62,22 @@ Desenho fatorial 3 × 3, com medidas repetidas no mesmo caso.
 
 ### 5.1 Seção de metodologia
 
-Conjunto de seções do artigo que descrevem dados, materiais, procedimentos,
-modelos e protocolo experimental. A delimitação de cada artigo é registrada em
-arquivo de casos (seções incluídas) e conferida manualmente antes do sorteio.
+Identificada automaticamente a partir das seções de nível 1 (as subseções
+acompanham a seção a que pertencem):
+
+- **início:** a primeira seção que não é de fundamentação (títulos com
+  *introduction*, *related work*, *literature*, *background*, *preliminaries*,
+  *state of the art*);
+- **fim:** antes da primeira seção de resultados, discussão, conclusão,
+  avaliação, implantação ou experimentos (*results*, *discussion*, *conclusion*,
+  *evaluation*, *deployment*, *experiments*, *experimental study/analysis*).
+  Seções de *experimental procedure*, *design*, *setup* ou *protocol* continuam
+  na metodologia.
+
+A regra não usa uma lista de nomes da metodologia, que variam muito entre
+artigos; ela se apoia nos nomes da fundamentação e dos resultados, que são
+padronizados. O `make prepare` lista as seções escolhidas para cada artigo, o
+que permite a conferência manual, e o arquivo de casos as registra.
 
 ### 5.2 Critérios de elegibilidade do parágrafo
 
@@ -74,6 +87,7 @@ Um parágrafo pode ser sorteado se, e somente se:
 2. tem entre 40 e 250 palavras;
 3. não contém tabela, equação isolada ou lista de referências;
 4. tem um parágrafo anterior e um seguinte no artigo (necessário para C1);
+   fórmulas isoladas não contam como parágrafo;
 5. não compartilha nenhuma sequência de 10 ou mais palavras consecutivas com o
    restante do artigo (controle de vazamento literal).
 
@@ -81,6 +95,8 @@ Um parágrafo pode ser sorteado se, e somente se:
 
 - Seed do sorteio: `20261210`.
 - Para cada artigo, um parágrafo é sorteado de modo uniforme entre os elegíveis.
+  O sorteio de cada artigo depende só da seed e do id do artigo; incluir ou
+  retirar outros PDFs da pasta não muda a lacuna sorteada.
 - Os artigos são considerados em uma ordem sorteada com a mesma seed. Um artigo
   sem parágrafo elegível é descartado e registrado, e o próximo da ordem entra
   no lugar, até completar N casos (ou acabarem os artigos).
@@ -204,4 +220,5 @@ entrada, geração), tokens de entrada e de saída, tentativas e erros. Gravadas
 |---|---|---|
 | 2026-12-10 | Rascunho inicial | — |
 | 2026-12-10 | Entrada pela pasta `data/raw/`, sem manifesto manual; GROBID do zero via Docker | Decisão 0006 |
+| 2026-12-10 | Regra automática da seção de metodologia | 5.1 indefinida no rascunho |
 | 2026-12-10 | GROBID 0.9.0; título obtido na Crossref pelo DOI; descarte de legendas com mais de 120 palavras | Título trocado pelo nome do periódico em 6 de 10 artigos; legendas com conteúdo de tabela |
