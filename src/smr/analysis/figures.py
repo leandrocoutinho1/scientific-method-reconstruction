@@ -140,8 +140,8 @@ def write_figures(results: dict, consistency: dict, out: Path) -> list[Path]:
     panels = (
         ("judge_total", "Nota do juiz (0–8)", (0, 8)),
         ("token_f1", "Token F1", (0, 0.5)),
-        ("semantic_similarity", "Similaridade semântica*", (0, 1)),
-        ("fuzzy_ratio", "Semelhança aproximada*", (0, 1)),
+        ("semantic_similarity", "Similaridade semântica (BGE-M3)*", (0, 1)),
+        ("fuzzy_ratio", "Semelhança aproximada (RapidFuzz)*", (0, 1)),
     )
     for ax, (key, title, ylim) in zip(axes.flat, panels, strict=True):
         grouped_bars(ax, combos, key, title, _br(2), ylim, label_size=8.5)
