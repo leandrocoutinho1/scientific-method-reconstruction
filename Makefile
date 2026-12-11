@@ -20,7 +20,7 @@ help:
 	@echo "make metrics RUN=runs/<pasta>  recalcula as métricas de uma execução"
 	@echo "make judge-discard RUN=runs/<pasta> REASON=\"...\""
 	@echo "                  arquiva as avaliações do juiz para refazê-las com outro juiz"
-	@echo "make analyze      gera tabelas e gráficos em analysis/"
+	@echo "make analyze      gera tabelas e gráficos em analysis/ (RUN=runs/<pasta>; padrão: a mais recente)"
 	@echo "make all          prepare + run + analyze"
 
 setup:
@@ -64,6 +64,6 @@ judge-discard:
 	$(PYTHON) -m smr judge-discard --run "$(RUN)" --reason "$(REASON)"
 
 analyze:
-	$(PYTHON) -m smr analyze
+	$(PYTHON) -m smr analyze $(if $(RUN),--run "$(RUN)")
 
 all: prepare run analyze
