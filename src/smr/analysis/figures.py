@@ -83,7 +83,7 @@ def comma_axis(axis) -> None:
     )
 
 
-def grouped_bars(ax, combos, key, title, fmt, ylim=None) -> None:
+def grouped_bars(ax, combos, key, title, fmt, ylim=None, label_size=7.5) -> None:
     width = 0.26
     for k, prompt in enumerate(t.PROMPTS):
         xs = [i + (k - 1) * width for i in range(3)]
@@ -105,7 +105,7 @@ def grouped_bars(ax, combos, key, title, fmt, ylim=None) -> None:
                 fmt(value),
                 ha="center",
                 va="bottom",
-                fontsize=7.5,
+                fontsize=label_size,
                 color=TEXT_2,
             )
     ax.set_xticks(range(3), [t.CONTEXT_LABELS[c] for c in t.CONTEXTS])
@@ -135,15 +135,21 @@ def write_figures(results: dict, consistency: dict, out: Path) -> list[Path]:
     heatmap(combos, "response_time_s", "Tempo médio de resposta (s)", _br(1), ORANGE_RAMP, path)
     paths.append(path)
 
-    fig, axes = plt.subplots(1, 3, figsize=(12, 3.8))
-    grouped_bars(axes[0], combos, "judge_total", "Nota do juiz (0–8)", _br(2), (0, 8))
-    grouped_bars(axes[1], combos, "semantic_similarity", "Similaridade semântica*", _br(2), (0, 1))
-    grouped_bars(axes[2], combos, "token_f1", "Token F1", _br(2), (0, 0.5))
-    axes[0].legend(title="Prompt", frameon=False, loc="upper left", fontsize=8, title_fontsize=8)
+    # 2 x 2: na primeira linha as medidas pré-registradas, na segunda as exploratórias.
+    fig, axes = plt.subplots(2, 2, figsize=(9, 6.6))
+    panels = (
+        ("judge_total", "Nota do juiz (0–8)", (0, 8)),
+        ("token_f1", "Token F1", (0, 0.5)),
+        ("semantic_similarity", "Similaridade semântica*", (0, 1)),
+        ("fuzzy_ratio", "Semelhança aproximada*", (0, 1)),
+    )
+    for ax, (key, title, ylim) in zip(axes.flat, panels, strict=True):
+        grouped_bars(ax, combos, key, title, _br(2), ylim, label_size=8.5)
+    axes[0][0].legend(title="Prompt", frameon=False, loc="upper left", fontsize=8, title_fontsize=8)
     fig.text(
         0,
-        -0.04,
-        "* Métrica exploratória, acrescentada após o congelamento do protocolo.",
+        -0.02,
+        "* Métricas exploratórias, acrescentadas após o congelamento do protocolo.",
         color=TEXT_2,
         fontsize=8,
     )
