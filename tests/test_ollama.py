@@ -67,3 +67,12 @@ def test_model_digest_and_missing_model():
     assert client.model_digest("qwen3:14b") == "abc"
     with pytest.raises(OllamaError):
         client.model_digest("outro:7b")
+
+
+def test_model_without_tag_matches_latest():
+    tags = Response(payload={"models": [{"name": "bge-m3:latest", "digest": "xyz"}]})
+    client = OllamaClient("http://x", session=Session(get=tags))
+    assert client.model_digest("bge-m3") == "xyz"
+    assert client.model_digest("bge-m3:latest") == "xyz"
+    with pytest.raises(OllamaError):
+        client.model_digest("bge-m3:567m")
