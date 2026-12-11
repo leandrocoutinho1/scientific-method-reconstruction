@@ -12,9 +12,8 @@ from pathlib import Path
 from smr.corpus.crossref import CrossrefClient, CrossrefError
 from smr.corpus.grobid import GrobidClient
 from smr.corpus.inputs import PdfInput, list_pdfs
-from smr.corpus.tei import article_text, parse_tei
-
-CHARS_PER_TOKEN = 4  # estimativa grosseira; a contagem real vem do Ollama na reconstrução
+from smr.corpus.render import estimate_tokens, render_article
+from smr.corpus.tei import parse_tei
 
 
 def _write_json(path: Path, data) -> None:
@@ -86,7 +85,7 @@ def resolve_title(
 
 
 def summarize(article: dict) -> dict:
-    text = article_text(article)
+    text = render_article(article)
     paragraphs = sum(
         1 for s in article["sections"] for b in s["blocks"] if b["type"] == "paragraph"
     )
@@ -95,7 +94,7 @@ def summarize(article: dict) -> dict:
         "paragraphs": paragraphs,
         "words": len(text.split()),
         "chars": len(text),
-        "est_tokens": len(text) // CHARS_PER_TOKEN,
+        "est_tokens": estimate_tokens(text),
     }
 
 

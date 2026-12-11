@@ -120,19 +120,3 @@ def parse_tei(xml_text: str) -> dict:
         "captions": captions,
         "captions_dropped": dropped,
     }
-
-
-def article_text(article: dict) -> str:
-    """Texto completo (forma C3 do protocolo), sem o marcador de lacuna."""
-    parts = []
-    if article["title"]:
-        parts.append(article["title"])
-    if article["abstract"]:
-        parts.append("Abstract\n" + "\n\n".join(article["abstract"]))
-    for section in article["sections"]:
-        heading = " ".join(p for p in (section["number"], section["title"]) if p)
-        body = "\n\n".join(block["text"] for block in section["blocks"])
-        parts.append("\n".join(p for p in (heading, body) if p))
-    if article["captions"]:
-        parts.append("\n".join(c["text"] for c in article["captions"]))
-    return "\n\n".join(p for p in parts if p)

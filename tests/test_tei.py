@@ -2,7 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from smr.corpus.tei import article_text, parse_tei
+from smr.corpus.render import render_article
+from smr.corpus.tei import parse_tei
 
 FIXTURE = Path(__file__).parent / "fixtures" / "sample.tei.xml"
 
@@ -59,7 +60,7 @@ def test_caption_label_is_not_repeated():
 
 
 def test_back_matter_and_table_cells_are_excluded(article):
-    text = article_text(article)
+    text = render_article(article)
     assert "reviewers" not in text
     assert "Ref title" not in text
     assert "secret cell" not in text
