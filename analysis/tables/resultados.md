@@ -6,15 +6,15 @@ Estudo exploratório com 10 casos (n = 10 por combinação). Gerado por `make an
 
 | Contexto | Prompt | Juiz (0–8) | Vitórias | Taxa de invenção | Token F1 | ROUGE-L | Semântica* | Fuzzy* | Razão de tamanho | Tempo (s) | Tokens de entrada |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Vizinhos | Simples | 2,65 | 0,000 | 0,80 | 0,220 | 0,139 | 0,596 | 0,411 | 1,15 | 7,3 | 332 |
-| Vizinhos | Estruturado | 3,00 | 2,000 | 1,00 | 0,211 | 0,121 | 0,614 | 0,409 | 1,19 | 7,3 | 385 |
-| Vizinhos | Detalhado | 3,50 | 3,000 | 0,80 | 0,211 | 0,129 | 0,627 | 0,407 | 0,81 | 9,0 | 929 |
-| Metodologia | Simples | 4,20 | 1,000 | 1,00 | 0,282 | 0,161 | 0,731 | 0,397 | 2,44 | 39,8 | 4459 |
-| Metodologia | Estruturado | 4,40 | 4,000 | 1,00 | 0,281 | 0,163 | 0,729 | 0,409 | 2,06 | 39,1 | 4512 |
-| Metodologia | Detalhado | 4,35 | 3,000 | 0,80 | 0,286 | 0,165 | 0,710 | 0,432 | 1,35 | 37,0 | 5056 |
-| Artigo completo | Simples | 3,00 | 2,000 | 0,90 | 0,286 | 0,149 | 0,702 | 0,416 | 1,68 | 110,1 | 12756 |
-| Artigo completo | Estruturado | 3,65 | 2,000 | 0,80 | 0,291 | 0,158 | 0,710 | 0,409 | 1,94 | 114,0 | 12809 |
-| Artigo completo | Detalhado | 4,00 | 3,000 | 0,90 | 0,261 | 0,153 | 0,696 | 0,406 | 1,69 | 118,3 | 13353 |
+| Vizinhos | Simples | 2,65 | 0 | 0,80 | 0,220 | 0,139 | 0,596 | 0,411 | 1,15 | 7,3 | 332 |
+| Vizinhos | Estruturado | 3,00 | 2 | 1,00 | 0,211 | 0,121 | 0,614 | 0,409 | 1,19 | 7,3 | 385 |
+| Vizinhos | Detalhado | 3,50 | 3 | 0,80 | 0,211 | 0,129 | 0,627 | 0,407 | 0,81 | 9,0 | 929 |
+| Metodologia | Simples | 4,20 | 1 | 1,00 | 0,282 | 0,161 | 0,731 | 0,397 | 2,44 | 39,8 | 4459 |
+| Metodologia | Estruturado | 4,40 | 4 | 1,00 | 0,281 | 0,163 | 0,729 | 0,409 | 2,06 | 39,1 | 4512 |
+| Metodologia | Detalhado | 4,35 | 3 | 0,80 | 0,286 | 0,165 | 0,710 | 0,432 | 1,35 | 37,0 | 5056 |
+| Artigo completo | Simples | 3,00 | 2 | 0,90 | 0,286 | 0,149 | 0,702 | 0,416 | 1,68 | 110,1 | 12756 |
+| Artigo completo | Estruturado | 3,65 | 2 | 0,80 | 0,291 | 0,158 | 0,710 | 0,409 | 1,94 | 114,0 | 12809 |
+| Artigo completo | Detalhado | 4,00 | 3 | 0,90 | 0,261 | 0,153 | 0,696 | 0,406 | 1,69 | 118,3 | 13353 |
 
 \* Métricas exploratórias, acrescentadas após o congelamento do protocolo.
 Vitórias: vezes em que a combinação foi a melhor do caso, somando as duas ordens (20 no total).
