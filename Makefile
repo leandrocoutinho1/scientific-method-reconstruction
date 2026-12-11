@@ -1,7 +1,9 @@
 PYTHON_BIN ?= python3.12
 PYTHON ?= .venv/bin/python
+GROBID_IMAGE ?= grobid/grobid:0.9.0-crf
+GROBID_PORT ?= 8070
 
-.PHONY: help setup lint format test check prepare pilot run analyze all
+.PHONY: help setup lint format test check grobid-up grobid-down prepare pilot run analyze all
 
 help:
 	@echo "make setup        cria .venv e instala o projeto"
@@ -9,6 +11,8 @@ help:
 	@echo "make format       formata o código (ruff)"
 	@echo "make test         roda os testes"
 	@echo "make check        lint + test (o mesmo que o CI roda)"
+	@echo "make grobid-up    sobe o GROBID ($(GROBID_IMAGE)) via Docker"
+	@echo "make grobid-down  para o GROBID"
 	@echo "make prepare      extrai artigos, sorteia lacunas e monta os contextos"
 	@echo "make pilot        roda o piloto (1 caso x 9 combinações)"
 	@echo "make run          roda a rodada final (reconstrução, juiz, métricas)"
@@ -32,6 +36,13 @@ test:
 	$(PYTHON) -m pytest
 
 check: lint test
+
+grobid-up:
+	docker run -d --rm --init --ulimit core=0 --name smr-grobid -p $(GROBID_PORT):8070 $(GROBID_IMAGE)
+	@echo "GROBID subindo em http://localhost:$(GROBID_PORT) (aguarde ~1 min antes do make prepare)"
+
+grobid-down:
+	docker stop smr-grobid
 
 prepare:
 	$(PYTHON) -m smr prepare

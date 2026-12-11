@@ -15,4 +15,4 @@ def test_unknown_step_fails():
 
 
 def test_unimplemented_step_returns_2():
-    assert main(["prepare"]) == 2
+    assert main(["analyze"]) == 2
