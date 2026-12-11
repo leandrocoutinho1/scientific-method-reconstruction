@@ -5,7 +5,10 @@ from smr.cli import STEPS, build_parser, main
 
 def test_all_steps_are_registered():
     parser = build_parser()
-    extra = {"judge-discard": ["--run", "runs/x", "--reason", "motivo"]}
+    extra = {
+        "judge-discard": ["--run", "runs/x", "--reason", "motivo"],
+        "metrics": ["--run", "runs/x"],
+    }
     for step in STEPS:
         assert parser.parse_args([step, *extra.get(step, [])]).step == step
 

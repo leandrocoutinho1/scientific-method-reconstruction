@@ -22,7 +22,9 @@ def git_state() -> dict:
         )
         return result.stdout.strip()
 
-    return {"commit": run("rev-parse", "HEAD"), "dirty": bool(run("status", "--porcelain"))}
+    # Só arquivos versionados contam: a pasta da própria execução ainda não está no git.
+    dirty = bool(run("status", "--porcelain", "--untracked-files=no"))
+    return {"commit": run("rev-parse", "HEAD"), "dirty": dirty}
 
 
 def new_run_dir(name: str, root: Path = RUNS_DIR) -> Path:

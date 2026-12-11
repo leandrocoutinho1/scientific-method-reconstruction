@@ -3,7 +3,7 @@ PYTHON ?= .venv/bin/python
 GROBID_IMAGE ?= grobid/grobid:0.9.0-crf
 GROBID_PORT ?= 8070
 
-.PHONY: help setup lint format test check grobid-up grobid-down prepare pilot run judge-discard analyze all
+.PHONY: help setup lint format test check grobid-up grobid-down prepare pilot run metrics judge-discard analyze all
 
 help:
 	@echo "make setup        cria .venv e instala o projeto"
@@ -16,7 +16,8 @@ help:
 	@echo "make prepare      extrai artigos, sorteia lacunas e monta os contextos"
 	@echo "make pilot        roda o piloto (o maior caso x 9 combinações)"
 	@echo "                  retomar uma execução: make pilot RESUME=runs/<pasta>"
-	@echo "make run          roda a rodada final: reconstrução e juiz (métricas virão depois)"
+	@echo "make run          roda a rodada final: reconstrução, juiz e métricas"
+	@echo "make metrics RUN=runs/<pasta>  recalcula as métricas de uma execução"
 	@echo "make judge-discard RUN=runs/<pasta> REASON=\"...\""
 	@echo "                  arquiva as avaliações do juiz para refazê-las com outro juiz"
 	@echo "make analyze      gera tabelas e gráficos em analysis/"
@@ -55,6 +56,9 @@ pilot:
 
 run:
 	$(PYTHON) -m smr run $(if $(RESUME),--resume $(RESUME))
+
+metrics:
+	$(PYTHON) -m smr metrics --run "$(RUN)"
 
 judge-discard:
 	$(PYTHON) -m smr judge-discard --run "$(RUN)" --reason "$(REASON)"
