@@ -5,6 +5,11 @@ import json
 import requests
 
 
+def with_tag(model: str) -> str:
+    """O Ollama usa a etiqueta "latest" quando o nome do modelo não tem etiqueta."""
+    return model if ":" in model else f"{model}:latest"
+
+
 class OllamaError(RuntimeError):
     """Erro de chamada. `transient` indica se vale tentar de novo (timeout, conexão, 5xx)."""
 
@@ -35,8 +40,9 @@ class OllamaClient:
         return self._get("/api/version").get("version", "")
 
     def model_digest(self, model: str) -> str:
+        wanted = with_tag(model)
         for entry in self._get("/api/tags").get("models", []):
-            if model in (entry.get("name"), entry.get("model")):
+            if wanted in (with_tag(entry.get("name", "")), with_tag(entry.get("model", ""))):
                 return entry.get("digest", "")
         raise OllamaError(
             f"Modelo {model} não está instalado. Rode `ollama pull {model}`.", transient=False
