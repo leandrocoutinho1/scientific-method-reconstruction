@@ -1,6 +1,6 @@
 import pytest
 
-from smr.cli import STEPS, build_parser, main
+from smr.cli import STEPS, build_parser
 
 
 def test_all_steps_are_registered():
@@ -16,10 +16,6 @@ def test_all_steps_are_registered():
 def test_unknown_step_fails():
     with pytest.raises(SystemExit):
         build_parser().parse_args(["inexistente"])
-
-
-def test_unimplemented_step_returns_2():
-    assert main(["analyze"]) == 2
 
 
 def test_pilot_and_run_accept_resume():

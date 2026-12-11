@@ -20,6 +20,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="step", required=True)
     for name, help_text in STEPS.items():
         step = sub.add_parser(name, help=help_text)
+        if name == "analyze":
+            step.add_argument(
+                "--run", metavar="PASTA", help="pasta da execução (padrão: a mais recente)"
+            )
         if name == "metrics":
             step.add_argument("--run", required=True, metavar="PASTA", help="pasta da execução")
         if name == "judge-discard":
@@ -129,7 +133,28 @@ def metrics(run: str) -> int:
     return 0
 
 
+def analyze(run: str | None) -> int:
+    from pathlib import Path
+
+    from smr.analysis.run import latest_run, run_analysis
+
+    try:
+        if run:
+            run_dir = Path(run) if Path(run).is_absolute() else paths.ROOT / run
+        else:
+            run_dir = latest_run()
+        outputs = run_analysis(run_dir)
+    except FileNotFoundError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 1
+    print(f"Análise de {run_dir.relative_to(paths.ROOT)}:")
+    for output in outputs:
+        print(f"  {output.relative_to(paths.ROOT)}")
+    return 0
+
+
 HANDLERS = {
+    "analyze": lambda args: analyze(args.run),
     "metrics": lambda args: metrics(args.run),
     "judge-discard": lambda args: judge_discard(args.run, args.reason),
     "prepare": lambda args: prepare(),
