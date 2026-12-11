@@ -1,0 +1,60 @@
+"""Leitura de config/experiment.yaml."""
+
+import hashlib
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+from smr import paths
+
+DEFAULT_CONFIG = paths.ROOT / "config" / "experiment.yaml"
+
+
+@dataclass(frozen=True)
+class CorpusConfig:
+    raw_dir: Path
+    limit: int | None
+
+
+@dataclass(frozen=True)
+class GrobidConfig:
+    url: str
+    timeout_s: int
+
+
+@dataclass(frozen=True)
+class CrossrefConfig:
+    enabled: bool
+    timeout_s: int
+
+
+@dataclass(frozen=True)
+class Config:
+    seed: int
+    corpus: CorpusConfig
+    grobid: GrobidConfig
+    crossref: CrossrefConfig
+    sha256: str
+
+
+def load_config(path: Path = DEFAULT_CONFIG) -> Config:
+    raw = path.read_bytes()
+    data = yaml.safe_load(raw)
+    corpus = data["corpus"]
+    limit = corpus.get("limit")
+    if limit is not None and (not isinstance(limit, int) or limit <= 0):
+        raise ValueError(f"corpus.limit deve ser null ou inteiro positivo, não {limit!r}")
+    return Config(
+        seed=int(data["seed"]),
+        corpus=CorpusConfig(raw_dir=paths.ROOT / corpus["raw_dir"], limit=limit),
+        grobid=GrobidConfig(
+            url=data["grobid"]["url"].rstrip("/"),
+            timeout_s=int(data["grobid"]["timeout_s"]),
+        ),
+        crossref=CrossrefConfig(
+            enabled=bool(data.get("crossref", {}).get("enabled", False)),
+            timeout_s=int(data.get("crossref", {}).get("timeout_s", 30)),
+        ),
+        sha256=hashlib.sha256(raw).hexdigest(),
+    )

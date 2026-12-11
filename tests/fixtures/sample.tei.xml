@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt><title level="a" type="main">A synthetic study of gap reconstruction</title></titleStmt>
+      <sourceDesc><biblStruct><monogr><title level="j">Journal of Tests</title></monogr><idno type="DOI">10.1234/TEST.2025.1</idno></biblStruct></sourceDesc>
+    </fileDesc>
+    <profileDesc>
+      <abstract><div><p><s>We study   synthetic gaps.</s></p><p>Second abstract paragraph.</p></div></abstract>
+    </profileDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <div><head n="1.">Introduction</head><p>Intro text with a citation <ref type="bibr">[1]</ref>.</p></div>
+      <div><head n="3.2.">Data preparation</head>
+        <p>We collected 100 samples.</p>
+        <formula xml:id="formula_0">y = ax + b (1)</formula>
+        <p>Then we normalized them.</p>
+      </div>
+      <div><p>Paragraph without heading.</p></div>
+      <figure xml:id="fig_0"><head>Fig. 1.</head><label>1</label><figDesc>Overview of the pipeline.</figDesc></figure>
+      <figure xml:id="fig_1"><figDesc>Received 1 January 2025; © 2025 Publisher.</figDesc></figure>
+      <figure type="table" xml:id="tab_0"><head>Table 1</head><label>1</label><figDesc>Dataset statistics.</figDesc><table><row><cell>secret cell</cell></row></table></figure>
+    </body>
+    <back>
+      <div type="acknowledgement"><p>We thank the reviewers.</p></div>
+      <div type="references"><listBibl><biblStruct><analytic><title>Ref title</title></analytic></biblStruct></listBibl></div>
+    </back>
+  </text>
+</TEI>

@@ -14,6 +14,9 @@ em [`PROTOCOLO.md`](PROTOCOLO.md).
 - Python 3.12 ou superior
 - [Ollama](https://ollama.com) com o modelo definido em `config/experiment.yaml`
 - Docker (para o GROBID)
+- Acesso à internet (o título dos artigos é obtido na Crossref). Em redes que
+  inspecionam HTTPS, o programa usa os certificados do sistema operacional
+  (pacote `truststore`)
 - Chave da API do juiz (ver `.env.example`)
 
 ## Como rodar
