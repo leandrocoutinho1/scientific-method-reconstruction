@@ -32,14 +32,14 @@ reconstruction:
 
 judge:
   provider: gemini        # chave da API em GEMINI_API_KEY (arquivo .env)
-  model: gemini-4-hydrogen
+  model: gemini-3.5-flash-lite   # substituto pré-registrado do gemini-4-hydrogen (PROTOCOLO 7.1)
   temperature: 0
   seed: 42
   thinking_level: null    # null = padrão do modelo
-  max_output_tokens: 4096
+  max_output_tokens: 16384  # inclui os tokens de raciocínio do modelo
   timeout_s: 300
-  max_attempts: 3         # tentativas por chamada (erro técnico ou resposta fora do schema)
+  max_attempts: 3         # respostas aceitas por avaliação (fora do schema => nova tentativa)
   # Limites da camada gratuita da conta (AI Studio > Rate limit)
-  rpm: 5                  # requisições por minuto
+  rpm: 15                 # requisições por minuto
   tpm: 250000             # tokens por minuto
-  rpd: 20                 # requisições por dia (reinicia à meia-noite do Pacífico)
+  rpd: 500                # requisições por dia (reinicia à meia-noite do Pacífico)

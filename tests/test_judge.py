@@ -205,3 +205,40 @@ def test_discard_judge_archives_files_and_allows_new_judge(tmp_path):
 
     second = FakeGemini()
     assert len(run(tmp_path, second)) == 2 and len(second.calls) == 2
+
+
+def test_server_errors_wait_and_do_not_consume_attempts(tmp_path):
+    overloaded = [GeminiError("503 overloaded", "transient")] * 4
+    client = FakeGemini([*overloaded, "invalid", "invalid", "ok", "ok"])
+    results = run(tmp_path, client)
+    assert len(results) == 2
+    forward = next(r for r in results if r["order"] == "forward")
+    assert forward["attempts"] == 7  # número da chamada que deu certo
+
+
+def test_too_many_server_errors_gives_up_on_that_evaluation(tmp_path):
+    from smr.judge.runner import MAX_SERVER_ERRORS
+
+    client = FakeGemini([GeminiError("503", "transient")] * (MAX_SERVER_ERRORS + 1))
+    results = run(tmp_path, client)
+    assert [r["order"] for r in results] == ["reverse"]
+
+
+def test_server_error_delay_grows():
+    from smr.judge.runner import server_error_delay
+
+    assert [server_error_delay(n) for n in range(1, 7)] == [30, 60, 120, 240, 300, 300]
+
+
+def test_response_cut_by_token_limit_is_invalid(tmp_path):
+    class Truncating(FakeGemini):
+        def generate_json(self, *args):
+            raw = super().generate_json(*args)
+            if len(self.calls) == 1:
+                raw["finish_reason"] = "FinishReason.MAX_TOKENS"
+            return raw
+
+    run(tmp_path, Truncating())
+    calls = read_jsonl(tmp_path / "run" / "judge_calls.jsonl")
+    assert calls[0]["status"] == "invalid"
+    assert calls[0]["invalid_reason"].startswith("resposta cortada")

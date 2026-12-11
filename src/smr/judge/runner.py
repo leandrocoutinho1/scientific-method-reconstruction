@@ -20,6 +20,12 @@ from smr.llm.ratelimit import RateLimiter, pacific_day_start
 from smr.runs import append_jsonl, read_jsonl
 
 CHARS_PER_TOKEN = 4
+MAX_SERVER_ERRORS = 6  # esperas por erro do servidor (sobrecarga) por avaliação
+
+
+def server_error_delay(n: int) -> int:
+    """Espera crescente após o n-ésimo erro do servidor: 30, 60, 120, 240, 300, 300 s."""
+    return min(30 * 2 ** (n - 1), 300)
 
 
 class DailyQuotaReached(RuntimeError):
@@ -84,18 +90,22 @@ def run_judge(
         print(f"[juiz {i}/{len(jobs)}] {case['case_id'][:40]} | ordem {order}", flush=True)
 
         result = None
-        for attempt in range(1, cfg.max_attempts + 1):
+        attempt = 0  # respostas recebidas (válidas ou não): até cfg.max_attempts
+        server_errors = 0  # erros do servidor (503/504...): até MAX_SERVER_ERRORS
+        call_number = 0
+        while attempt < cfg.max_attempts:
             if requests_today(runs_root, cfg.model, now()) >= cfg.rpd:
                 raise DailyQuotaReached(
                     f"Cota diária de {cfg.rpd} requisições de {cfg.model} atingida. "
                     "Ela reinicia à meia-noite do Pacífico (5h em Brasília no horário padrão)."
                 )
             waited = limiter.wait_turn(len(user) // CHARS_PER_TOKEN + cfg.max_output_tokens)
+            call_number += 1
             record = {
                 "case_id": case["case_id"],
                 "order": order,
                 "model": cfg.model,
-                "attempt": attempt,
+                "attempt": call_number,
                 "started_at": now().isoformat(),
                 "waited_for_rate_limit_s": round(waited, 1),
             }
@@ -117,11 +127,30 @@ def run_judge(
                     raise DailyQuotaReached(f"A API recusou por cota diária: {exc}") from exc
                 if exc.kind == "fatal":
                     raise
-                sleep(60 if exc.kind == "minute_quota" else 10 * attempt)
+                if exc.kind == "minute_quota":
+                    sleep(60)
+                    continue
+                server_errors += 1
+                if server_errors > MAX_SERVER_ERRORS:
+                    print(f"    servidor indisponível após {MAX_SERVER_ERRORS} esperas", flush=True)
+                    break
+                delay = server_error_delay(server_errors)
+                print(
+                    f"    servidor indisponível ({exc.kind}); nova tentativa em {delay}s",
+                    flush=True,
+                )
+                sleep(delay)
                 continue
 
+            attempt += 1
             limiter.record_tokens(raw.get("total_tokens") or 0)
-            judgment, invalid_reason = validate_judgment(raw["text"], labels)
+            if "MAX_TOKENS" in str(raw.get("finish_reason") or ""):
+                judgment = None
+                invalid_reason = (
+                    "resposta cortada pelo limite de tokens de saída (inclui o raciocínio)"
+                )
+            else:
+                judgment, invalid_reason = validate_judgment(raw["text"], labels)
             record.update(
                 status="valid" if judgment else "invalid",
                 invalid_reason=invalid_reason,
@@ -140,8 +169,9 @@ def run_judge(
             )
             append_jsonl(calls_path, record)
             if judgment:
-                result = (judgment, attempt)
+                result = (judgment, call_number)
                 break
+            print(f"    resposta inválida: {invalid_reason}", flush=True)
 
         if result is None:
             print("    falhou após todas as tentativas", flush=True)
