@@ -9,7 +9,6 @@
 > 1. Modelo local: confirmar `qwen3:14b` e se cabe na memória com `num_ctx` de 32768 (piloto).
 > 2. Modelo juiz: escolher o modelo e confirmar os limites da camada gratuita.
 > 3. Artigos de reserva: colocar 2 ou 3 PDFs extras em `data/raw/`, caso algum artigo não tenha parágrafo elegível (seção 5.3).
-> 4. Comprimento-alvo: confirmar se o prompt informa o tamanho aproximado do trecho.
 
 ## 1. Pergunta de pesquisa
 
@@ -135,11 +134,19 @@ O tamanho de entrada de cada caso, em tokens, é registrado em todas as chamadas
 
 ### 6.2 Prompts
 
-- Três templates em `prompts/reconstruction/`, derivados dos prompts simples,
-  estruturado e detalhado do projeto anterior.
-- O texto de cada prompt é idêntico nas três formas de contexto; muda apenas o
+- Três templates em `prompts/reconstruction/` (`simple.txt`, `structured.txt`,
+  `detailed.txt`), derivados dos prompts do projeto anterior, e uma mensagem de
+  sistema comum (`system.txt`).
+- Cada template tem um único campo, `$context`, que recebe a forma de contexto
+  do caso. O texto do template é idêntico nas três formas de contexto.
+- O texto é neutro quanto ao tipo de contexto ("o texto abaixo, de um artigo
+  científico") e não envia título nem seção à parte: toda a informação vem do
   bloco de contexto.
-- O hash de cada template é registrado no manifesto da execução.
+- **Tamanho:** o prompt não informa o tamanho do trecho original, pois em uso
+  real ele é desconhecido. Pede apenas um único parágrafo. O tamanho da resposta
+  é medido (seção 7.2).
+- O hash de cada template e da mensagem de sistema é registrado no manifesto da
+  execução.
 
 ### 6.3 Validade das respostas
 
@@ -181,7 +188,9 @@ inferido de outra seção, mas ausente do original, conta como invenção.
 ### 7.2 Métricas lexicais
 
 Em relação ao trecho original: token F1 e ROUGE-L F1 (texto em minúsculas,
-tokenização por palavras, sem stemming).
+tokenização por palavras, sem stemming) e **razão de tamanho** (palavras da
+reconstrução ÷ palavras do original). Como o prompt não informa o tamanho, as
+métricas lexicais são interpretadas junto com a razão de tamanho.
 
 ### 7.3 Métricas operacionais (por chamada)
 
@@ -194,7 +203,7 @@ entrada, geração), tokens de entrada e de saída, tentativas e erros. Gravadas
 1. Tabela caso a caso: nota total do juiz nas 9 combinações.
 2. Por combinação: média da nota total e de cada critério, número de vitórias,
    taxa de invenção (proporção com nota de invenção < 2), token F1, ROUGE-L,
-   tempo médio e tokens de entrada médios.
+   razão de tamanho, tempo médio e tokens de entrada médios.
 3. Efeitos principais: médias por contexto (somando os prompts) e por prompt
    (somando os contextos).
 4. Testes exploratórios: Friedman para o fator contexto e para o fator prompt
@@ -221,4 +230,5 @@ entrada, geração), tokens de entrada e de saída, tentativas e erros. Gravadas
 | 2026-12-10 | Rascunho inicial | — |
 | 2026-12-10 | Entrada pela pasta `data/raw/`, sem manifesto manual; GROBID do zero via Docker | Decisão 0006 |
 | 2026-12-10 | Regra automática da seção de metodologia | 5.1 indefinida no rascunho |
+| 2026-12-10 | Prompts sem tamanho-alvo (um único parágrafo), sem título e seção à parte; razão de tamanho como métrica | Realismo: em uso real o tamanho é desconhecido; contexto de vizinhos não pode receber informação extra |
 | 2026-12-10 | GROBID 0.9.0; título obtido na Crossref pelo DOI; descarte de legendas com mais de 120 palavras | Título trocado pelo nome do periódico em 6 de 10 artigos; legendas com conteúdo de tabela |

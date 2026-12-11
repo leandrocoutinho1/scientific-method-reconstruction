@@ -1,0 +1,4 @@
+Fill in the passage marked [MISSING_TEXT] in the text below, taken from a scientific article. Write a single paragraph in the same language and style as the text. Use only information supported by the text. Return a JSON object with the field "reconstruction".
+
+Text:
+$context

@@ -1,0 +1,11 @@
+Role: scientific writing editor.
+Task: reconstruct the missing passage marked [MISSING_TEXT] in the text below, taken from a scientific article.
+Constraints:
+- Write a single paragraph that replaces the marker.
+- Preserve the language, academic style, and technical meaning of the surrounding text.
+- Connect naturally with the text immediately before and after the gap.
+- Do not summarize the whole text or add unsupported procedures, measurements, results, or citations.
+Output: one JSON object with only the field "reconstruction", containing the missing passage.
+
+Text:
+$context
