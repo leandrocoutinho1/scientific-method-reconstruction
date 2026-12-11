@@ -49,6 +49,11 @@ class ReconstructionConfig:
 
 
 @dataclass(frozen=True)
+class MetricsConfig:
+    embedding_model: str
+
+
+@dataclass(frozen=True)
 class JudgeConfig:
     provider: str
     model: str
@@ -71,6 +76,7 @@ class Config:
     grobid: GrobidConfig
     crossref: CrossrefConfig
     reconstruction: ReconstructionConfig
+    metrics: MetricsConfig
     judge: JudgeConfig
     sha256: str
 
@@ -108,6 +114,7 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
             timeout_s=int(data["reconstruction"]["timeout_s"]),
             max_attempts=int(data["reconstruction"]["max_attempts"]),
         ),
+        metrics=MetricsConfig(embedding_model=data["metrics"]["embedding_model"]),
         judge=JudgeConfig(
             provider=data["judge"]["provider"],
             model=data["judge"]["model"],

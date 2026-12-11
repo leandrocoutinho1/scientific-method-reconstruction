@@ -6,6 +6,8 @@ Texto em minúsculas, tokenização por palavras (\\w+), sem stemming.
 import re
 from collections import Counter
 
+from rapidfuzz import fuzz, utils
+
 
 def tokenize(text: str) -> list[str]:
     return re.findall(r"\w+", text.lower())
@@ -39,6 +41,16 @@ def rouge_l(candidate: str, reference: str) -> dict[str, float]:
     """ROUGE-L: F1 da maior subsequência comum de tokens."""
     cand, ref = tokenize(candidate), tokenize(reference)
     return _prf(lcs_length(cand, ref), len(cand), len(ref))
+
+
+def fuzzy_ratio(candidate: str, reference: str) -> float:
+    """Semelhança aproximada (0 a 1) pela distância de edição entre os textos inteiros.
+
+    Usa fuzz.ratio da RapidFuzz (Levenshtein normalizado), após minúsculas e
+    remoção de pontuação. Não usa token_set_ratio, que dá nota máxima quando um
+    texto contém o outro e favoreceria reconstruções mais longas.
+    """
+    return fuzz.ratio(candidate, reference, processor=utils.default_process) / 100
 
 
 def length_ratio(candidate: str, reference: str) -> float:

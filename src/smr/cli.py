@@ -111,12 +111,16 @@ def metrics(run: str) -> int:
     import json
     from pathlib import Path
 
+    from smr.config import load_config
+    from smr.llm.ollama import OllamaError
     from smr.metrics.run import compute_metrics, format_metrics
+    from smr.pipeline import build_embedder
 
     run_dir = Path(run) if Path(run).is_absolute() else paths.ROOT / run
     try:
-        rows = compute_metrics(run_dir, paths.PROCESSED_DIR / "cases")
-    except (FileNotFoundError, ValueError) as exc:
+        embedder = build_embedder(load_config())
+        rows = compute_metrics(run_dir, paths.PROCESSED_DIR / "cases", embedder)
+    except (FileNotFoundError, ValueError, OllamaError) as exc:
         print(f"Erro: {exc}", file=sys.stderr)
         return 1
     consistency_data = json.loads((run_dir / "judge_consistency.json").read_text())

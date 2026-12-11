@@ -30,6 +30,10 @@ reconstruction:
   timeout_s: 900          # tempo máximo de uma chamada
   max_attempts: 3         # tentativas em caso de erro técnico (timeout, conexão, HTTP 5xx)
 
+metrics:
+  # Similaridade semântica (exploratória, PROTOCOLO 7.2): embeddings no Ollama local
+  embedding_model: bge-m3
+
 judge:
   provider: gemini        # chave da API em GEMINI_API_KEY (arquivo .env)
   model: gemini-3.5-flash-lite   # substituto pré-registrado do gemini-4-hydrogen (PROTOCOLO 7.1)
