@@ -148,7 +148,31 @@ O tamanho de entrada de cada caso, em tokens, é registrado em todas as chamadas
 - O hash de cada template e da mensagem de sistema é registrado no manifesto da
   execução.
 
-### 6.3 Validade das respostas
+### 6.3 Piloto
+
+Antes da rodada final, o piloto executa as 9 combinações no caso com o maior
+contexto completo, o mais exigente em memória e tempo. Ele confirma que nenhuma
+entrada é cortada (`prompt_eval_count` + `num_predict` ≤ `num_ctx`) e mede o
+tempo por chamada. O protocolo é congelado depois do piloto.
+
+### 6.4 Execução e registro
+
+Cada execução grava uma pasta nova em `runs/<data-hora>_<tipo>/`, nunca editada
+depois, com:
+
+- `manifest.json`: commit do código, hashes da configuração, do protocolo e dos
+  prompts, versão do Ollama, nome e digest do modelo, parâmetros e casos (com
+  os hashes dos PDFs e dos trechos removidos);
+- `calls.jsonl`: uma linha por tentativa de chamada (tempo total e durações do
+  Ollama, tokens de entrada e de saída, tentativa, erro);
+- `reconstructions.jsonl`: uma linha por combinação (reconstrução, validade,
+  tamanho).
+
+Nenhum desses arquivos guarda o texto do artigo ou do prompt, apenas hashes. Uma
+execução interrompida pode ser retomada na mesma pasta, desde que configuração,
+prompts, modelo e parâmetros não tenham mudado.
+
+### 6.5 Validade das respostas
 
 Uma resposta é **válida** se:
 
@@ -198,6 +222,10 @@ Modelo, prompt, contexto, tempo total, durações do Ollama (carga, leitura da
 entrada, geração), tokens de entrada e de saída, tentativas e erros. Gravadas em
 `runs/<run_id>/calls.jsonl`.
 
+**Tempo de resposta** = duração total da chamada − tempo de carga do modelo. A
+primeira chamada de uma execução inclui o carregamento do modelo na memória
+(cerca de 20 s no piloto), que não faz parte da reconstrução.
+
 ## 8. Análise planejada
 
 1. Tabela caso a caso: nota total do juiz nas 9 combinações.
@@ -230,5 +258,7 @@ entrada, geração), tokens de entrada e de saída, tentativas e erros. Gravadas
 | 2026-12-10 | Rascunho inicial | — |
 | 2026-12-10 | Entrada pela pasta `data/raw/`, sem manifesto manual; GROBID do zero via Docker | Decisão 0006 |
 | 2026-12-10 | Regra automática da seção de metodologia | 5.1 indefinida no rascunho |
+| 2026-12-10 | Caso do piloto (maior contexto) e registro de cada execução em `runs/` | Detalhamento da execução |
+| 2026-12-10 | Tempo de resposta exclui o tempo de carga do modelo | Piloto: a primeira chamada incluiu ~20 s de carregamento |
 | 2026-12-10 | Prompts sem tamanho-alvo (um único parágrafo), sem título e seção à parte; razão de tamanho como métrica | Realismo: em uso real o tamanho é desconhecido; contexto de vizinhos não pode receber informação extra |
 | 2026-12-10 | GROBID 0.9.0; título obtido na Crossref pelo DOI; descarte de legendas com mais de 120 palavras | Título trocado pelo nome do periódico em 6 de 10 artigos; legendas com conteúdo de tabela |

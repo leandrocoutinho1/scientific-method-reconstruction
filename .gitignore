@@ -24,3 +24,6 @@ data/interim/*
 !data/interim/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+
+# Execuções de piloto (teste do ambiente; não são versionadas)
+runs/*_pilot/
