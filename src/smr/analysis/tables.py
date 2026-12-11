@@ -79,7 +79,7 @@ def by_combination(rows: list[dict]) -> list[dict]:
                     "valid": sum(r["status"] == "valid" for r in g),
                     "judge_total": _mean(r["judge_total"] for r in g),
                     **{c: _mean(r[c] for r in g) for c in CRITERIA},
-                    "wins": sum(r["best_count"] for r in g),
+                    "wins": int(sum(r["best_count"] for r in g)),
                     # Taxa de invenção: proporção com nota final de invenção < 2.
                     "invention_rate": sum(r["invention"] < 2 for r in g) / len(g),
                     "token_f1": _mean(r["token_f1"] for r in g),
