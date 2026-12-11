@@ -7,8 +7,8 @@ from smr import paths
 
 STEPS = {
     "prepare": "extrai os artigos de data/raw (GROBID), sorteia lacunas e monta os contextos",
-    "pilot": "roda o piloto (1 caso x 9 combinações)",
-    "run": "roda a rodada final (reconstrução, juiz, métricas)",
+    "pilot": "roda o piloto: o caso com o maior contexto x 9 combinações",
+    "run": "roda a rodada final (por enquanto, só a reconstrução)",
     "analyze": "gera tabelas e gráficos em analysis/",
 }
 
@@ -17,7 +17,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="smr", description=__doc__)
     sub = parser.add_subparsers(dest="step", required=True)
     for name, help_text in STEPS.items():
-        sub.add_parser(name, help=help_text)
+        step = sub.add_parser(name, help=help_text)
+        if name in ("pilot", "run"):
+            step.add_argument(
+                "--resume",
+                metavar="PASTA",
+                help="retoma uma execução interrompida (ex.: runs/20261211T010000Z_pilot)",
+            )
     return parser
 
 
@@ -59,7 +65,26 @@ def prepare() -> int:
     return 0
 
 
-HANDLERS = {"prepare": prepare}
+def reconstruct(kind: str, resume: str | None) -> int:
+    from pathlib import Path
+
+    from smr.config import load_config
+    from smr.llm.ollama import OllamaError
+    from smr.pipeline import run_stage
+
+    try:
+        run_stage(kind, load_config(), Path(resume) if resume else None)
+    except (OllamaError, FileNotFoundError, ValueError) as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+HANDLERS = {
+    "prepare": lambda args: prepare(),
+    "pilot": lambda args: reconstruct("pilot", args.resume),
+    "run": lambda args: reconstruct("run", args.resume),
+}
 
 
 def use_system_certificates() -> None:
@@ -81,4 +106,4 @@ def main(argv=None) -> int:
     if handler is None:
         print(f"Etapa '{args.step}' ainda não implementada.", file=sys.stderr)
         return 2
-    return handler()
+    return handler(args)

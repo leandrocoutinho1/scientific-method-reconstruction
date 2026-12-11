@@ -37,12 +37,25 @@ class CasesConfig:
 
 
 @dataclass(frozen=True)
+class ReconstructionConfig:
+    ollama_url: str
+    model: str
+    temperature: float
+    seed: int
+    num_ctx: int
+    num_predict: int
+    timeout_s: int
+    max_attempts: int
+
+
+@dataclass(frozen=True)
 class Config:
     seed: int
     corpus: CorpusConfig
     cases: CasesConfig
     grobid: GrobidConfig
     crossref: CrossrefConfig
+    reconstruction: ReconstructionConfig
     sha256: str
 
 
@@ -68,6 +81,16 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
         crossref=CrossrefConfig(
             enabled=bool(data.get("crossref", {}).get("enabled", False)),
             timeout_s=int(data.get("crossref", {}).get("timeout_s", 30)),
+        ),
+        reconstruction=ReconstructionConfig(
+            ollama_url=data["reconstruction"]["ollama_url"].rstrip("/"),
+            model=data["reconstruction"]["model"],
+            temperature=float(data["reconstruction"]["temperature"]),
+            seed=int(data["reconstruction"]["seed"]),
+            num_ctx=int(data["reconstruction"]["num_ctx"]),
+            num_predict=int(data["reconstruction"]["num_predict"]),
+            timeout_s=int(data["reconstruction"]["timeout_s"]),
+            max_attempts=int(data["reconstruction"]["max_attempts"]),
         ),
         sha256=hashlib.sha256(raw).hexdigest(),
     )

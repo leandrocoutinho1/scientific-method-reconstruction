@@ -14,8 +14,9 @@ help:
 	@echo "make grobid-up    sobe o GROBID ($(GROBID_IMAGE)) via Docker"
 	@echo "make grobid-down  para o GROBID"
 	@echo "make prepare      extrai artigos, sorteia lacunas e monta os contextos"
-	@echo "make pilot        roda o piloto (1 caso x 9 combinações)"
-	@echo "make run          roda a rodada final (reconstrução, juiz, métricas)"
+	@echo "make pilot        roda o piloto (o maior caso x 9 combinações)"
+	@echo "                  retomar uma execução: make pilot RESUME=runs/<pasta>"
+	@echo "make run          roda a rodada final (reconstrução; juiz e métricas virão depois)"
 	@echo "make analyze      gera tabelas e gráficos em analysis/"
 	@echo "make all          prepare + run + analyze"
 
@@ -48,10 +49,10 @@ prepare:
 	$(PYTHON) -m smr prepare
 
 pilot:
-	$(PYTHON) -m smr pilot
+	$(PYTHON) -m smr pilot $(if $(RESUME),--resume $(RESUME))
 
 run:
-	$(PYTHON) -m smr run
+	$(PYTHON) -m smr run $(if $(RESUME),--resume $(RESUME))
 
 analyze:
 	$(PYTHON) -m smr analyze

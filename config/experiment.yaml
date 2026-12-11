@@ -19,3 +19,13 @@ grobid:
 crossref:
   enabled: true           # busca o título do artigo na Crossref pelo DOI (requer internet)
   timeout_s: 30
+
+reconstruction:
+  ollama_url: http://localhost:11434
+  model: qwen3:14b
+  temperature: 0
+  seed: 42                # seed do modelo (uma execução por combinação)
+  num_ctx: 32768          # janela de contexto
+  num_predict: 1024       # limite de tokens da resposta
+  timeout_s: 900          # tempo máximo de uma chamada
+  max_attempts: 3         # tentativas em caso de erro técnico (timeout, conexão, HTTP 5xx)
