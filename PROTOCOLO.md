@@ -1,14 +1,18 @@
 # Protocolo Experimental
 
-- **Versão:** rascunho (ainda não congelado)
-- **Congelamento:** após o piloto, com a tag `protocolo-v1`, antes da rodada final
+- **Versão:** 1 (congelada em 2026-12-10, tag `protocolo-v1`, antes da rodada final)
+- **Alterações posteriores:** apenas registradas na seção 10, com data e motivo
 - **Registro de decisões:** [`docs/decisoes/`](docs/decisoes/)
 
-> **Pontos em aberto antes do congelamento**
+> **Situação no congelamento**
 >
-> 1. Modelo local: confirmar `qwen3:14b` e se cabe na memória com `num_ctx` de 32768 (piloto).
-> 2. Modelo juiz: escolher o modelo e confirmar os limites da camada gratuita.
-> 3. Artigos de reserva: colocar 2 ou 3 PDFs extras em `data/raw/`, caso algum artigo não tenha parágrafo elegível (seção 5.3).
+> - Modelo local confirmado no piloto (`docs/piloto.md`).
+> - Juiz definido, com regra de substituição pré-registrada (seção 7.1).
+> - Artigos de reserva desnecessários: os 10 artigos têm parágrafos elegíveis.
+> - Métricas lexicais definidas (seção 7.2); são calculadas depois da rodada, a
+>   partir dos arquivos da execução, sem chamadas a modelos.
+> - Não houve teste separado do juiz: a cota diária do modelo principal é igual
+>   ao número de chamadas da rodada final.
 
 ## 1. Pergunta de pesquisa
 
@@ -188,15 +192,41 @@ inválida, recebe nota 0 em todos os critérios do juiz e é reportada à parte.
 
 ### 7.1 LLM juiz
 
-- **Modelo:** a definir; não pode ser da família do modelo avaliado (Qwen).
-- **Temperatura:** 0.
-- **Entrada:** trecho original, parágrafos vizinhos e as 9 reconstruções do
-  caso, identificadas por letras (A a I), em ordem sorteada. O juiz não sabe
-  qual combinação gerou cada reconstrução.
-- **Duas chamadas por caso:** a segunda com a ordem inversa da primeira.
-  Total: 10 casos × 2 = **20 chamadas**.
-- **Saída:** JSON validado com schema, com as notas de cada reconstrução, a
-  melhor reconstrução e uma justificativa curta.
+- **Modelo:** `gemini-4-hydrogen`, via API do Gemini na camada gratuita
+  (biblioteca oficial `google-genai`). É de família diferente do modelo avaliado
+  (Qwen). Escolhido entre os modelos com cota gratuita na conta por ser da
+  geração atual; os modelos com mais cota (Flash-Lite, Gemma 4 31B) são menos
+  capazes. A versão retornada pela API é registrada em cada chamada.
+- **Parâmetros:** temperatura 0, seed 42, nível de raciocínio padrão do modelo,
+  até 4.096 tokens de saída.
+- **Entrada:** trecho original, parágrafos vizinhos (com o marcador) e as
+  reconstruções válidas do caso, identificadas por letras (A a I), em ordem
+  sorteada. O juiz não sabe qual combinação gerou cada reconstrução. Prompts em
+  `prompts/judge/`.
+- **Duas chamadas por caso:** a primeira em ordem sorteada (seed + caso) e a
+  segunda na ordem inversa. Total: 10 casos × 2 = **20 chamadas**.
+- **Saída:** JSON validado com schema (rótulos e notas restritos aos valores
+  permitidos), com as notas de cada reconstrução, a melhor reconstrução e uma
+  justificativa curta. Uma resposta fora do schema é repetida, até 3 tentativas,
+  pois a API não garante determinismo.
+- **Regra de substituição (pré-registrada):** se o `gemini-4-hydrogen` não
+  concluir as 20 avaliações da rodada final, por cota diária ou erro, todas as
+  suas avaliações são arquivadas sem análise (`make judge-discard`, que move os
+  arquivos para uma subpasta da execução) e a avaliação inteira é refeita com o
+  `gemini-3.5-flash-lite` (15 requisições por minuto, 500 por dia), com os mesmos
+  prompts e parâmetros. Nunca se combinam avaliações de juízes diferentes.
+- **Reconstruções inválidas** (seção 6.5) não são enviadas ao juiz e recebem nota
+  0 em todos os critérios na análise.
+- **Limites da API** (camada gratuita da conta): 5 requisições e 250 mil tokens
+  por minuto, 20 requisições por dia. O programa espera para respeitar os limites
+  por minuto e, ao atingir o limite diário, para e permite retomar a execução no
+  dia seguinte (a cota reinicia à meia-noite do horário do Pacífico).
+- **Uso dos dados:** nos termos da camada gratuita, o Google pode usar o conteúdo
+  enviado (trechos curtos dos artigos e as reconstruções) para melhorar seus
+  produtos. O artigo completo nunca é enviado ao juiz.
+- **Registro:** `judge_manifest.json`, `judge_calls.jsonl` (uma linha por
+  tentativa: tempo, tokens de entrada, de saída e de raciocínio, erros) e
+  `judgments.jsonl` (notas já associadas a cada combinação), na pasta da execução.
 
 | Critério | 0 | 1 | 2 |
 |---|---|---|---|
@@ -259,6 +289,8 @@ primeira chamada de uma execução inclui o carregamento do modelo na memória
 | 2026-12-10 | Entrada pela pasta `data/raw/`, sem manifesto manual; GROBID do zero via Docker | Decisão 0006 |
 | 2026-12-10 | Regra automática da seção de metodologia | 5.1 indefinida no rascunho |
 | 2026-12-10 | Caso do piloto (maior contexto) e registro de cada execução em `runs/` | Detalhamento da execução |
+| 2026-12-10 | Regra de substituição do juiz pelo `gemini-3.5-flash-lite` e congelamento (versão 1) | Prazo: a rodada precisa terminar no mesmo dia e a cota do juiz principal não tem folga |
+| 2026-12-10 | Juiz: `gemini-4-hydrogen`, com controle dos limites da camada gratuita | Comparação dos limites da conta; qualidade do juiz priorizada sobre o prazo |
 | 2026-12-10 | Tempo de resposta exclui o tempo de carga do modelo | Piloto: a primeira chamada incluiu ~20 s de carregamento |
 | 2026-12-10 | Prompts sem tamanho-alvo (um único parágrafo), sem título e seção à parte; razão de tamanho como métrica | Realismo: em uso real o tamanho é desconhecido; contexto de vizinhos não pode receber informação extra |
 | 2026-12-10 | GROBID 0.9.0; título obtido na Crossref pelo DOI; descarte de legendas com mais de 120 palavras | Título trocado pelo nome do periódico em 6 de 10 artigos; legendas com conteúdo de tabela |

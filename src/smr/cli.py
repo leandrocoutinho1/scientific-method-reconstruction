@@ -8,8 +8,9 @@ from smr import paths
 STEPS = {
     "prepare": "extrai os artigos de data/raw (GROBID), sorteia lacunas e monta os contextos",
     "pilot": "roda o piloto: o caso com o maior contexto x 9 combinações",
-    "run": "roda a rodada final (por enquanto, só a reconstrução)",
+    "run": "roda a rodada final: reconstrução e juiz (métricas virão depois)",
     "analyze": "gera tabelas e gráficos em analysis/",
+    "judge-discard": "arquiva as avaliações do juiz de uma execução para refazê-las",
 }
 
 
@@ -18,6 +19,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="step", required=True)
     for name, help_text in STEPS.items():
         step = sub.add_parser(name, help=help_text)
+        if name == "judge-discard":
+            step.add_argument("--run", required=True, metavar="PASTA", help="pasta da execução")
+            step.add_argument("--reason", required=True, help="motivo do descarte")
         if name in ("pilot", "run"):
             step.add_argument(
                 "--resume",
@@ -69,18 +73,39 @@ def reconstruct(kind: str, resume: str | None) -> int:
     from pathlib import Path
 
     from smr.config import load_config
+    from smr.judge.runner import DailyQuotaReached
+    from smr.llm.gemini import GeminiError
     from smr.llm.ollama import OllamaError
     from smr.pipeline import run_stage
 
     try:
         run_stage(kind, load_config(), Path(resume) if resume else None)
-    except (OllamaError, FileNotFoundError, ValueError) as exc:
+    except DailyQuotaReached as exc:
+        print(f"\nPausado (nada foi perdido): {exc}", file=sys.stderr)
+        return 3
+    except (OllamaError, GeminiError, FileNotFoundError, ValueError) as exc:
         print(f"Erro: {exc}", file=sys.stderr)
         return 1
     return 0
 
 
+def judge_discard(run: str, reason: str) -> int:
+    from pathlib import Path
+
+    from smr.runs import discard_judge
+
+    run_dir = Path(run) if Path(run).is_absolute() else paths.ROOT / run
+    try:
+        target = discard_judge(run_dir, reason)
+    except FileNotFoundError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 1
+    print(f"Avaliações do juiz arquivadas em {target.relative_to(paths.ROOT)}")
+    return 0
+
+
 HANDLERS = {
+    "judge-discard": lambda args: judge_discard(args.run, args.reason),
     "prepare": lambda args: prepare(),
     "pilot": lambda args: reconstruct("pilot", args.resume),
     "run": lambda args: reconstruct("run", args.resume),

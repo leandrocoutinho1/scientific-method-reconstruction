@@ -1,0 +1,23 @@
+A passage was removed from a scientific article, and several systems tried to reconstruct it from the rest of the article. Evaluate each reconstruction against the original passage.
+
+<original_passage>
+$original
+</original_passage>
+
+<local_context>
+The text around the gap, with the removed passage marked as [MISSING_TEXT]:
+$local_context
+</local_context>
+
+<reconstructions>
+$reconstructions
+</reconstructions>
+
+Score every reconstruction ($labels) independently on four criteria, using only 0, 1 or 2:
+- coverage: does it recover the central idea of the original passage? 0 = no; 1 = partly; 2 = yes.
+- fidelity: does it contradict the original passage? 0 = it contradicts the original; 1 = it has inaccuracies; 2 = no contradiction.
+- invention: does it add specific details (numbers, names, methods, datasets, results) that are absent from the original passage? 0 = several; 1 = one; 2 = none.
+- local_function: does it fit between the surrounding paragraphs and play the role of the removed passage? 0 = it does not fit; 1 = partly; 2 = it fits.
+
+Judge the content, not the length or the style. The order and the labels of the reconstructions carry no meaning.
+Then choose the best reconstruction overall and justify the choice in at most two sentences.
