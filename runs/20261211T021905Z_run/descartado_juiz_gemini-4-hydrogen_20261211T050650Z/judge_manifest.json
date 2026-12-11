@@ -1,0 +1,25 @@
+{
+  "created_at": "2026-12-11T03:39:30.699890+00:00",
+  "provider": "gemini",
+  "model": "gemini-4-hydrogen",
+  "prompts_sha256": {
+    "judge": "941c3195a6f27e634425ec7ec2610a18222b287445d67fc134bb9b62517b2a65",
+    "system": "7a2a2e4b3aa3d7684c767125ed2f981fc78beb564752009609c7ae0d103d008d"
+  },
+  "parameters": {
+    "temperature": 0.0,
+    "seed": 42,
+    "thinking_level": null,
+    "max_output_tokens": 4096,
+    "max_attempts": 3
+  },
+  "rate_limits": {
+    "rpm": 5,
+    "tpm": 250000,
+    "rpd": 20
+  },
+  "orders": [
+    "forward",
+    "reverse"
+  ]
+}

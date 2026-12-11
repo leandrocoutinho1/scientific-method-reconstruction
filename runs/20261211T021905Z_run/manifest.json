@@ -1,0 +1,214 @@
+{
+  "kind": "run",
+  "created_at": "2026-12-11T02:19:05.133635+00:00",
+  "git": {
+    "commit": "3ebe469316a5ea0133656d7d9fe1b74ed7ecebe5",
+    "dirty": false
+  },
+  "config_sha256": "7f346f4314ba24a3c0efb7e4a455a04d2414d7956f8a7ecfc521d1be03f9888f",
+  "protocol_sha256": "bf62a043068d328223d132edff3bc61dbb0b7c932480c0ad300b6ac094a7e30e",
+  "prompts_sha256": {
+    "simple": "205bd9cb114da314ed6141cee63abd893a8cacd1cf9f21f2a88fa5818bcb3c9a",
+    "structured": "d793e0d4117ac585ae88b4c3ed2599db138f5bcf6f2f81cd7bee34067e2b7718",
+    "detailed": "9dd0465a6d599b3acef117b82698f348e83cd11e8744d8bd013f0a3b68924531"
+  },
+  "system_prompt_sha256": "433300c82208bb736bbb76cb7038613ba738887d146bbbe6d0b8fdcefc29ca4e",
+  "ollama_version": "0.40.21",
+  "model": {
+    "name": "qwen3:14b",
+    "digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8"
+  },
+  "parameters": {
+    "temperature": 0.0,
+    "seed": 42,
+    "num_ctx": 32768,
+    "num_predict": 1024,
+    "think": false,
+    "max_attempts": 3
+  },
+  "combinations": [
+    {
+      "context": "neighbors",
+      "prompt": "simple"
+    },
+    {
+      "context": "neighbors",
+      "prompt": "structured"
+    },
+    {
+      "context": "neighbors",
+      "prompt": "detailed"
+    },
+    {
+      "context": "methods",
+      "prompt": "simple"
+    },
+    {
+      "context": "methods",
+      "prompt": "structured"
+    },
+    {
+      "context": "methods",
+      "prompt": "detailed"
+    },
+    {
+      "context": "full",
+      "prompt": "simple"
+    },
+    {
+      "context": "full",
+      "prompt": "structured"
+    },
+    {
+      "context": "full",
+      "prompt": "detailed"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "a-fuzzy-logic-driven-machine-learning-framework-for-multi-20",
+      "pdf_sha256": "47e7e5dbc9cecda2a052f678a8b8303c40bf1f0bb1f2e0364e3d386f7ccf275e",
+      "gap_sha256": "f25012076273ada4312ca6045451f5ada3b757d4cac3318000f59b852fb5ccb0",
+      "gap_words": 51,
+      "methods_sections": [
+        "3. Working mechanism of the proposed hybrid model",
+        "4. Pseudocode of fuzzy c-means clustering and random forest with SHAP"
+      ],
+      "est_tokens": {
+        "neighbors": 594,
+        "methods": 3554,
+        "full": 15291
+      }
+    },
+    {
+      "case_id": "a-recommender-system-for-component-based-applications-us-201",
+      "pdf_sha256": "a48315d30eae555c14198f7f4490a7a4fd2de9888069f4ae42680893f30b0d81",
+      "gap_sha256": "b328a06a7a4e3346c700218128abfc3fb2b515de9746503d367145159cdb33d2",
+      "gap_words": 111,
+      "methods_sections": [
+        "3. Methodology and problem description",
+        "4. Creating optimal datasets"
+      ],
+      "est_tokens": {
+        "neighbors": 153,
+        "methods": 6155,
+        "full": 18546
+      }
+    },
+    {
+      "case_id": "using-machine-learning-in-combinatorial-optimization-extra-2",
+      "pdf_sha256": "ed2278e8e54cf0abe15f00c1d03b7c92689a9176020d398705012db305e7a994",
+      "gap_sha256": "34e611bbb9197d93530afebcd05d9aec20baaf4fe4250fb7adfffb505a1cdbb7",
+      "gap_words": 40,
+      "methods_sections": [
+        "3. Extraction of graph features for the TSP"
+      ],
+      "est_tokens": {
+        "neighbors": 128,
+        "methods": 4815,
+        "full": 16622
+      }
+    },
+    {
+      "case_id": "operating-condition-invariant-representation-learning-2025-k",
+      "pdf_sha256": "20c09a83ce56e052b960ffd5a9609ac4e76bb0384312f8f1451f92821a81a066",
+      "gap_sha256": "31c1e7759533b8a39d285c190c16658a4245840a322e3424c92feb13b0a8a830",
+      "gap_words": 121,
+      "methods_sections": [
+        "3. Methodology"
+      ],
+      "est_tokens": {
+        "neighbors": 127,
+        "methods": 4644,
+        "full": 16543
+      }
+    },
+    {
+      "case_id": "mind-your-privacy-privacy-leakage-through-bci-applicati-2020",
+      "pdf_sha256": "7271af4e0d6b75543ce8a9e159fd585d9105c87ac95a531ad75dff4b4fb41ce4",
+      "gap_sha256": "2a8208d1cb8702b354e961bfad5edf23df420198c9d302fdc4d415b1a059d089",
+      "gap_words": 56,
+      "methods_sections": [
+        "4. Data collection and its privacy related significance",
+        "5. Methods"
+      ],
+      "est_tokens": {
+        "neighbors": 294,
+        "methods": 5527,
+        "full": 19061
+      }
+    },
+    {
+      "case_id": "a-novel-method-for-the-modeling-of-the-state-of-health-of-li",
+      "pdf_sha256": "b3e7de7663b149a19b126355643af3586676ddbdb2dac7761739314f6517e3a9",
+      "gap_sha256": "76d6803717d45771bd910e04f3aeff15155adad2c474c1755de94fb28e05fdaf",
+      "gap_words": 78,
+      "methods_sections": [
+        "3. Experimental procedure",
+        "4. Proposed approach"
+      ],
+      "est_tokens": {
+        "neighbors": 214,
+        "methods": 4228,
+        "full": 8975
+      }
+    },
+    {
+      "case_id": "hand-gesture-recognition-using-temporal-and-spectral-elec-20",
+      "pdf_sha256": "c9684b57ee55b98722f9a4e8211b9ee257338d1add9855831add6741164a4873",
+      "gap_sha256": "5bcbe6df98897fb86c35a60d4e2da7a2fd9a32736133bf13fc0c70522c22d56e",
+      "gap_words": 84,
+      "methods_sections": [
+        "3. Materials and methods"
+      ],
+      "est_tokens": {
+        "neighbors": 332,
+        "methods": 5149,
+        "full": 16027
+      }
+    },
+    {
+      "case_id": "uncertainty-guided-oversampling-a-classifier-specific-appro",
+      "pdf_sha256": "929779a3d55bd70e0b4d6611e9e5bacbd373498e44d267157574ebedebe1902c",
+      "gap_sha256": "095bfca4ba5dbf3506a4eea2449aec3056f8e8198e5dbdc9cb6bcd62222e9e78",
+      "gap_words": 40,
+      "methods_sections": [
+        "3. Proposed method",
+        "4. Experimental design"
+      ],
+      "est_tokens": {
+        "neighbors": 238,
+        "methods": 5325,
+        "full": 16881
+      }
+    },
+    {
+      "case_id": "interpretable-machine-learning-for-n-p-reaction-cross-se-202",
+      "pdf_sha256": "d3564254e8c69aff257fa4b32aeac9ade5db56dde7ae1ea7da9604755b216ae5",
+      "gap_sha256": "01fb93e46d89066472a592d50bd66b1ea56e1dd52f86d9c468f9a53397fdb652",
+      "gap_words": 128,
+      "methods_sections": [
+        "2. Material and method"
+      ],
+      "est_tokens": {
+        "neighbors": 334,
+        "methods": 1363,
+        "full": 5872
+      }
+    },
+    {
+      "case_id": "unveiling-user-activities-on-instant-messaging-platforms-a-s",
+      "pdf_sha256": "476f8554c5bb53aeec38320d406b892ea0c4f7bd36116fafa66f86f56e5df999",
+      "gap_sha256": "e5b35841e7d10020cc12a3c38b8092fd5be6efd9cd6492bc2da99922999240fe",
+      "gap_words": 58,
+      "methods_sections": [
+        "3. Materials and methods"
+      ],
+      "est_tokens": {
+        "neighbors": 393,
+        "methods": 5875,
+        "full": 15500
+      }
+    }
+  ]
+}
