@@ -29,3 +29,17 @@ reconstruction:
   num_predict: 1024       # limite de tokens da resposta
   timeout_s: 900          # tempo máximo de uma chamada
   max_attempts: 3         # tentativas em caso de erro técnico (timeout, conexão, HTTP 5xx)
+
+judge:
+  provider: gemini        # chave da API em GEMINI_API_KEY (arquivo .env)
+  model: gemini-4-hydrogen
+  temperature: 0
+  seed: 42
+  thinking_level: null    # null = padrão do modelo
+  max_output_tokens: 4096
+  timeout_s: 300
+  max_attempts: 3         # tentativas por chamada (erro técnico ou resposta fora do schema)
+  # Limites da camada gratuita da conta (AI Studio > Rate limit)
+  rpm: 5                  # requisições por minuto
+  tpm: 250000             # tokens por minuto
+  rpd: 20                 # requisições por dia (reinicia à meia-noite do Pacífico)

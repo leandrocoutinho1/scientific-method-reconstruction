@@ -6,10 +6,18 @@ from pathlib import Path
 
 from smr import paths
 from smr.config import Config
+from smr.judge.prompt import load_judge_prompts
+from smr.judge.runner import DailyQuotaReached, run_judge
+from smr.llm.gemini import GeminiClient
 from smr.llm.ollama import OllamaClient
 from smr.reconstruction.prompts import combinations, load_prompts, load_system_prompt
 from smr.reconstruction.runner import run_reconstructions
 from smr.runs import RUNS_DIR, git_state, new_run_dir, sha256_file, write_json
+from smr.secrets import get_secret
+
+# Campos do manifesto que não podem mudar para retomar uma execução.
+RESUME_KEYS = ("prompts_sha256", "system_prompt_sha256", "model", "parameters", "cases")
+JUDGE_RESUME_KEYS = ("model", "prompts_sha256", "parameters")
 
 
 def load_cases(processed: Path = paths.PROCESSED_DIR) -> list[dict]:
@@ -63,10 +71,36 @@ def build_manifest(kind: str, config: Config, cases, prompts, system, client) ->
     }
 
 
+def build_judge_manifest(config: Config, judge_prompt, judge_system) -> dict:
+    cfg = config.judge
+    return {
+        "created_at": datetime.now(UTC).isoformat(),
+        "provider": cfg.provider,
+        "model": cfg.model,
+        "prompts_sha256": {"judge": judge_prompt.sha256, "system": judge_system.sha256},
+        "parameters": {
+            "temperature": cfg.temperature,
+            "seed": cfg.seed,
+            "thinking_level": cfg.thinking_level,
+            "max_output_tokens": cfg.max_output_tokens,
+            "max_attempts": cfg.max_attempts,
+        },
+        "rate_limits": {"rpm": cfg.rpm, "tpm": cfg.tpm, "rpd": cfg.rpd},
+        "orders": ["forward", "reverse"],
+    }
+
+
+def _check_resume(previous: dict, current: dict, keys: tuple[str, ...], what: str) -> None:
+    changed = [k for k in keys if previous.get(k) != current.get(k)]
+    if changed:
+        raise ValueError(f"Não é possível retomar {what}: mudou {changed} desde o início")
+
+
 def run_stage(kind: str, config: Config, resume: Path | None = None) -> Path:
     cases = load_cases()
     if kind == "pilot":
         cases = [pilot_case(cases)]
+    api_key = get_secret("GEMINI_API_KEY")  # falha cedo, antes das reconstruções
 
     folder = paths.PROMPTS_DIR / "reconstruction"
     prompts, system = load_prompts(folder), load_system_prompt(folder)
@@ -79,16 +113,40 @@ def run_stage(kind: str, config: Config, resume: Path | None = None) -> Path:
     else:
         run_dir = resume if resume.is_absolute() else paths.ROOT / resume
         previous = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
-        keys = ("config_sha256", "prompts_sha256", "system_prompt_sha256", "model", "parameters")
-        changed = [k for k in keys if previous.get(k) != manifest.get(k)]
-        if changed:
-            raise ValueError(f"Não é possível retomar: mudou {changed} desde o início da execução")
+        _check_resume(previous, manifest, RESUME_KEYS, "a reconstrução")
 
     print(f"Execução: {run_dir.relative_to(paths.ROOT)}")
     print(f"{len(cases)} caso(s) x {len(combinations())} combinações\n", flush=True)
     results = run_reconstructions(cases, prompts, system, client, config.reconstruction, run_dir)
     print()
     print(format_summary(results))
+
+    judge_prompt, judge_system = load_judge_prompts(paths.PROMPTS_DIR / "judge")
+    judge_manifest = build_judge_manifest(config, judge_prompt, judge_system)
+    judge_manifest_path = run_dir / "judge_manifest.json"
+    if judge_manifest_path.is_file():
+        previous = json.loads(judge_manifest_path.read_text(encoding="utf-8"))
+        _check_resume(previous, judge_manifest, JUDGE_RESUME_KEYS, "o juiz")
+    else:
+        write_json(judge_manifest_path, judge_manifest)
+
+    print(f"\nJuiz: {config.judge.model} (2 chamadas por caso)\n", flush=True)
+    judge_client = GeminiClient(api_key, config.judge.timeout_s)
+    try:
+        judgments = run_judge(
+            cases,
+            results,
+            judge_prompt,
+            judge_system,
+            judge_client,
+            config.judge,
+            run_dir,
+            RUNS_DIR,
+        )
+    except DailyQuotaReached as exc:
+        resume_hint = f"make {kind} RESUME={run_dir.relative_to(paths.ROOT)}"
+        raise DailyQuotaReached(f"{exc}\nPara continuar depois: {resume_hint}") from exc
+    print(f"\n{len(judgments)}/{2 * len(cases)} avaliações do juiz concluídas.")
     return run_dir
 
 

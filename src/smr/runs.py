@@ -32,6 +32,33 @@ def new_run_dir(name: str, root: Path = RUNS_DIR) -> Path:
     return run_dir
 
 
+JUDGE_FILES = ("judge_manifest.json", "judge_calls.jsonl", "judgments.jsonl")
+
+
+def discard_judge(run_dir: Path, reason: str) -> Path:
+    """Arquiva os arquivos do juiz numa subpasta, para refazer a avaliação com outro juiz.
+
+    Nada é apagado: a tentativa descartada fica registrada dentro da execução.
+    """
+    present = [name for name in JUDGE_FILES if (run_dir / name).is_file()]
+    if not present:
+        raise FileNotFoundError(f"Nenhum arquivo do juiz em {run_dir}")
+    model = "desconhecido"
+    manifest = run_dir / "judge_manifest.json"
+    if manifest.is_file():
+        model = json.loads(manifest.read_text(encoding="utf-8")).get("model", model)
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    target = run_dir / f"descartado_juiz_{model}_{stamp}"
+    target.mkdir()
+    for name in present:
+        (run_dir / name).rename(target / name)
+    write_json(
+        target / "motivo.json",
+        {"discarded_at": datetime.now(UTC).isoformat(), "model": model, "reason": reason},
+    )
+    return target
+
+
 def write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

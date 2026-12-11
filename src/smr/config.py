@@ -49,6 +49,21 @@ class ReconstructionConfig:
 
 
 @dataclass(frozen=True)
+class JudgeConfig:
+    provider: str
+    model: str
+    temperature: float
+    seed: int
+    thinking_level: str | None
+    max_output_tokens: int
+    timeout_s: int
+    max_attempts: int
+    rpm: int
+    tpm: int
+    rpd: int
+
+
+@dataclass(frozen=True)
 class Config:
     seed: int
     corpus: CorpusConfig
@@ -56,6 +71,7 @@ class Config:
     grobid: GrobidConfig
     crossref: CrossrefConfig
     reconstruction: ReconstructionConfig
+    judge: JudgeConfig
     sha256: str
 
 
@@ -91,6 +107,19 @@ def load_config(path: Path = DEFAULT_CONFIG) -> Config:
             num_predict=int(data["reconstruction"]["num_predict"]),
             timeout_s=int(data["reconstruction"]["timeout_s"]),
             max_attempts=int(data["reconstruction"]["max_attempts"]),
+        ),
+        judge=JudgeConfig(
+            provider=data["judge"]["provider"],
+            model=data["judge"]["model"],
+            temperature=float(data["judge"]["temperature"]),
+            seed=int(data["judge"]["seed"]),
+            thinking_level=data["judge"].get("thinking_level"),
+            max_output_tokens=int(data["judge"]["max_output_tokens"]),
+            timeout_s=int(data["judge"]["timeout_s"]),
+            max_attempts=int(data["judge"]["max_attempts"]),
+            rpm=int(data["judge"]["rpm"]),
+            tpm=int(data["judge"]["tpm"]),
+            rpd=int(data["judge"]["rpd"]),
         ),
         sha256=hashlib.sha256(raw).hexdigest(),
     )
