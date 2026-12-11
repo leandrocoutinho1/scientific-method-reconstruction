@@ -1,0 +1,16 @@
+# Parâmetros do experimento (fonte única). O hash deste arquivo é registrado
+# no manifesto de cada execução.
+
+seed: 20261210            # seed do sorteio (artigos e lacunas)
+
+corpus:
+  raw_dir: data/raw       # PDFs de entrada
+  limit: null             # null = todos os PDFs da pasta; N = sorteia N com a seed
+
+grobid:
+  url: http://localhost:8070
+  timeout_s: 300
+
+crossref:
+  enabled: true           # busca o título do artigo na Crossref pelo DOI (requer internet)
+  timeout_s: 30

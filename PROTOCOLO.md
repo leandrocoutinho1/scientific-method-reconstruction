@@ -52,8 +52,11 @@ Desenho fatorial 3 × 3, com medidas repetidas no mesmo caso.
 - Os PDFs não são versionados (direitos autorais). Cada execução registra no
   seu `manifest.json` o nome e o hash SHA-256 de cada PDF usado, o que permite
   conferir se outra execução usou os mesmos arquivos.
-- Texto extraído com GROBID, executado do zero via Docker em versão fixa
-  (imagem registrada no manifesto da execução).
+- Texto extraído com GROBID 0.9.0 (imagem `grobid/grobid:0.9.0-crf`), executado
+  do zero via Docker, com a versão registrada no manifesto da execução.
+- O GROBID roda sem consultar serviços externos. O título do artigo é obtido na
+  Crossref a partir do DOI extraído, porque o GROBID devolve o nome do periódico
+  no lugar do título em parte dos artigos; a resposta fica em cache local.
 
 ## 5. Casos (lacunas)
 
@@ -95,7 +98,7 @@ Em todas as formas, o trecho removido é substituído pelo marcador
 |---|---|
 | C1: vizinhos | parágrafo anterior + marcador + parágrafo seguinte |
 | C2: metodologia | seção de metodologia completa (5.1) com o marcador |
-| C3: artigo completo | título, resumo, corpo com títulos de seção e legendas de figuras e tabelas, com o marcador; sem referências, agradecimentos e conteúdo de tabelas |
+| C3: artigo completo | título, resumo, corpo com títulos de seção e legendas de figuras e tabelas, com o marcador; sem referências, agradecimentos, anexos e conteúdo de tabelas. Legendas com mais de 120 palavras são descartadas, pois em geral trazem células de tabela, algoritmos ou texto deslocado pela extração |
 
 O tamanho de entrada de cada caso, em tokens, é registrado em todas as chamadas.
 
@@ -201,3 +204,4 @@ entrada, geração), tokens de entrada e de saída, tentativas e erros. Gravadas
 |---|---|---|
 | 2026-12-10 | Rascunho inicial | — |
 | 2026-12-10 | Entrada pela pasta `data/raw/`, sem manifesto manual; GROBID do zero via Docker | Decisão 0006 |
+| 2026-12-10 | GROBID 0.9.0; título obtido na Crossref pelo DOI; descarte de legendas com mais de 120 palavras | Título trocado pelo nome do periódico em 6 de 10 artigos; legendas com conteúdo de tabela |
