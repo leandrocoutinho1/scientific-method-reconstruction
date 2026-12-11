@@ -248,6 +248,20 @@ tokenização por palavras, sem stemming) e **razão de tamanho** (palavras da
 reconstrução ÷ palavras do original). Como o prompt não informa o tamanho, as
 métricas lexicais são interpretadas junto com a razão de tamanho.
 
+**Métricas exploratórias (acrescentadas após o congelamento, seção 10):**
+
+- **Semelhança aproximada** (`fuzzy_ratio`, 0 a 1): `fuzz.ratio` da biblioteca
+  RapidFuzz (distância de Levenshtein normalizada entre os textos inteiros, após
+  minúsculas e remoção de pontuação). Tolera variações de forma (flexões, plural,
+  grafia). Não se usa `token_set_ratio`, que dá nota máxima quando um texto
+  contém o outro e favoreceria reconstruções mais longas.
+- **Similaridade semântica** (`semantic_similarity`, −1 a 1): cosseno entre os
+  embeddings da reconstrução e do original, gerados pelo modelo `bge-m3` no
+  Ollama local. Mede proximidade de sentido, inclusive com sinônimos. Modelo e
+  digest registrados em `metrics_manifest.json`.
+
+Reconstruções inválidas recebem 0 nas duas.
+
 ### 7.3 Métricas operacionais (por chamada)
 
 Modelo, prompt, contexto, tempo total, durações do Ollama (carga, leitura da
@@ -289,6 +303,7 @@ primeira chamada de uma execução inclui o carregamento do modelo na memória
 |---|---|---|
 | 2026-12-10 | Rascunho inicial | — |
 | 2026-12-11 | **Após o congelamento.** Limite de saída do juiz de 4.096 para 16.384 tokens; erros do servidor com espera crescente e tentativas próprias | Na rodada final, o raciocínio do juiz consumiu todo o limite de 4.096 tokens e cortou a resposta (7 das 9 respostas recebidas); metade das chamadas recebeu 503/504 por sobrecarga do serviço. Erro de configuração, independente dos resultados |
+| 2026-12-11 | **Após o congelamento.** Métricas exploratórias: semelhança aproximada (RapidFuzz) e similaridade semântica (embeddings `bge-m3`) | Sugestão do orientador (método fuzzy) e limitação das métricas lexicais, que só reconhecem palavras idênticas; complementam as métricas pré-registradas sem substituí-las |
 | 2026-12-11 | **Após o congelamento.** Aplicada a regra de substituição do juiz (7.1): avaliações do `gemini-4-hydrogen` arquivadas sem análise; avaliação refeita com o `gemini-3.5-flash-lite` | O `gemini-4-hydrogen` concluiu 2 de 20 avaliações antes de atingir a cota diária |
 | 2026-12-10 | Entrada pela pasta `data/raw/`, sem manifesto manual; GROBID do zero via Docker | Decisão 0006 |
 | 2026-12-10 | Regra automática da seção de metodologia | 5.1 indefinida no rascunho |

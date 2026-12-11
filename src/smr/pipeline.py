@@ -20,6 +20,15 @@ RESUME_KEYS = ("prompts_sha256", "system_prompt_sha256", "model", "parameters", 
 JUDGE_RESUME_KEYS = ("model", "prompts_sha256", "parameters")
 
 
+def build_embedder(config: Config):
+    """Embeddings no Ollama local; confere se o modelo está instalado."""
+    from smr.metrics.semantic import OllamaEmbedder
+
+    client = OllamaClient(config.reconstruction.ollama_url, config.reconstruction.timeout_s)
+    client.model_digest(config.metrics.embedding_model)
+    return OllamaEmbedder(client, config.metrics.embedding_model)
+
+
 def load_cases(processed: Path = paths.PROCESSED_DIR) -> list[dict]:
     summary_path = processed / "cases.json"
     if not summary_path.is_file():
@@ -151,7 +160,7 @@ def run_stage(kind: str, config: Config, resume: Path | None = None) -> Path:
 
     from smr.metrics.run import compute_metrics, format_metrics
 
-    rows = compute_metrics(run_dir, paths.PROCESSED_DIR / "cases")
+    rows = compute_metrics(run_dir, paths.PROCESSED_DIR / "cases", build_embedder(config))
     consistency_data = json.loads((run_dir / "judge_consistency.json").read_text())
     print(format_metrics(rows, consistency_data))
     return run_dir

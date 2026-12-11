@@ -147,3 +147,47 @@ def test_compute_metrics_rejects_changed_original(tmp_path):
     (cases_dir / "c1.json").write_text(json.dumps({"removed_text": "another text"}))
     with pytest.raises(ValueError):
         compute_metrics(run_dir, cases_dir)
+
+
+def test_fuzzy_ratio_tolerates_case_and_punctuation():
+    from smr.metrics.lexical import fuzzy_ratio
+
+    assert fuzzy_ratio("The model was Trained.", "the model was trained") == 1.0
+    assert fuzzy_ratio("trained models", "training model") > fuzzy_ratio("xyz", "training model")
+
+
+def test_fuzzy_ratio_penalizes_extra_content():
+    from smr.metrics.lexical import fuzzy_ratio
+
+    assert fuzzy_ratio("a b c d e f g h", "a b c") < 0.6
+
+
+def test_cosine():
+    from smr.metrics.semantic import cosine
+
+    assert cosine([1, 0], [1, 0]) == 1.0
+    assert cosine([1, 0], [0, 1]) == 0.0
+    assert cosine([1, 0], [-1, 0]) == -1.0
+
+
+class FakeEmbedder:
+    def info(self):
+        return {"model": "fake", "digest": "x", "ollama_version": "0"}
+
+    def embed(self, texts):
+        return [[1.0, float(len(t))] for t in texts]
+
+
+def test_compute_metrics_with_embeddings_and_manifest(tmp_path):
+    run_dir, cases_dir = make_run(tmp_path)
+    rows = {r["context"]: r for r in compute_metrics(run_dir, cases_dir, FakeEmbedder())}
+    assert 0 < rows["neighbors"]["semantic_similarity"] <= 1
+    assert rows["full"]["semantic_similarity"] == 0.0 and rows["full"]["fuzzy_ratio"] == 0.0
+    manifest = json.loads((run_dir / "metrics_manifest.json").read_text())
+    assert manifest["embeddings"]["model"] == "fake"
+
+
+def test_compute_metrics_without_embedder_leaves_semantic_empty(tmp_path):
+    run_dir, cases_dir = make_run(tmp_path)
+    rows = {r["context"]: r for r in compute_metrics(run_dir, cases_dir)}
+    assert rows["neighbors"]["semantic_similarity"] is None
