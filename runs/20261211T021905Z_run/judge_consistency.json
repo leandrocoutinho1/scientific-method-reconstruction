@@ -1,0 +1,28 @@
+{
+  "pairs": 90,
+  "criteria": {
+    "coverage": {
+      "identical": 61,
+      "identical_rate": 0.6777777777777778,
+      "mean_abs_diff": 0.32222222222222224
+    },
+    "fidelity": {
+      "identical": 58,
+      "identical_rate": 0.6444444444444445,
+      "mean_abs_diff": 0.4444444444444444
+    },
+    "invention": {
+      "identical": 41,
+      "identical_rate": 0.45555555555555555,
+      "mean_abs_diff": 0.6888888888888889
+    },
+    "local_function": {
+      "identical": 65,
+      "identical_rate": 0.7222222222222222,
+      "mean_abs_diff": 0.28888888888888886
+    }
+  },
+  "best_agreement": 2,
+  "best_agreement_cases": 10,
+  "best_agreement_rate": 0.2
+}

@@ -1,0 +1,5 @@
+{
+  "discarded_at": "2026-12-11T05:06:50.123677+00:00",
+  "model": "gemini-4-hydrogen",
+  "reason": "gemini-4-hydrogen concluiu 2 de 20 avaliações antes da cota diária (respostas cortadas pelo limite de tokens e sobrecarga do serviço)"
+}

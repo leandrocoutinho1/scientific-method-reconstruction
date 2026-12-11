@@ -1,0 +1,13 @@
+{
+  "computed_at": "2026-12-11T05:38:47.502054+00:00",
+  "git": {
+    "commit": "1956681bd0b67bafd95f0258a7287d0e826ee10a",
+    "dirty": false
+  },
+  "fuzzy_ratio": "rapidfuzz.fuzz.ratio com utils.default_process",
+  "embeddings": {
+    "model": "bge-m3",
+    "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+    "ollama_version": "0.40.21"
+  }
+}
